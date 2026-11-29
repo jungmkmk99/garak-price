@@ -1,1 +1,1 @@
-{"sample":true,"fetched_at":"2026-11-29","data_end":"2026-11-29","note":"예시 자료입니다. 인증키를 넣고 fetch_prices.py가 돌면 실제 시세로 바뀝니다."}
+{"sample":true,"crop_status":{"dd":"real","asp":"real","gc":"sample","gg":"sample","rice":"sample"},"fetched_at":"2026-11-29","data_end":"2026-11-29"}
