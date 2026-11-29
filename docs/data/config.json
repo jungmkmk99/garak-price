@@ -1,0 +1,47 @@
+{
+  "app_name": "가락시장 시세",
+  "greeting": "대한민국 최고의 농부 정연규님, 안녕하세요.",
+  "grades": { "특": 1.0, "상": 0.85, "중": 0.7 },
+  "sources": {
+    "garak": {
+      "label": "자료: 가락시장 경락가격 (서울시농수산식품공사, 공공데이터포털)",
+      "closed_weekdays": [6]
+    },
+    "kamis": {
+      "label": "자료: 농산물유통정보 KAMIS (한국농수산식품유통공사)",
+      "closed_weekdays": [0, 6]
+    }
+  },
+  "crops": [
+    {
+      "id": "dd", "name": "땅두릅", "source": "garak",
+      "default_kg": 1, "default_grade": "특", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
+      "best": "3월 말 ~ 4월 중순",
+      "how": "노지라 크게 당기기는 어렵지만, 3월 초에 비닐 터널을 씌우면 1~2주 일찍 수확할 수 있어요."
+    },
+    {
+      "id": "asp", "name": "아스파라거스", "source": "garak",
+      "default_kg": 1, "default_grade": "특", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
+      "best": "2월 말 ~ 4월 초, 9~11월",
+      "how": "2월 초에 하우스 보온을 시작하면 첫 수확을 2월 말로 당길 수 있어요. 5~6월에는 수확을 줄이고 가을 순을 키우세요."
+    },
+    {
+      "id": "gc", "name": "건고추", "source": "garak",
+      "default_kg": 15, "default_grade": "상", "sizes": [15, 30], "pack": "포대", "round": 1000,
+      "best": "출하는 이듬해 5~7월",
+      "how": "햇고추가 쏟아지는 9월은 피하시고, 저온 창고에 두셨다가 봄부터 나눠 내세요."
+    },
+    {
+      "id": "gg", "name": "고춧가루", "source": "kamis",
+      "default_kg": 1, "default_grade": "상", "sizes": [1, 0.5], "pack": "", "round": 100,
+      "best": "10~11월 (김장철)",
+      "how": "9월에 고추를 빻아 두셨다가 10월 중순부터 내세요."
+    },
+    {
+      "id": "rice", "name": "쌀", "source": "kamis",
+      "default_kg": 20, "default_grade": "상", "sizes": [20, 10], "pack": "", "round": 100,
+      "best": "출하는 7~9월",
+      "how": "햅쌀이 나오는 10월은 피하시고, 저장 여건이 되시면 일부를 여름까지 두셨다가 내세요."
+    }
+  ]
+}

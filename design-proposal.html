@@ -1,0 +1,612 @@
+<title>가락시장 시세 앱 설계안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* 레이아웃: 위에서 아래로 읽는 설계서 + 휴대폰 시안(직접 눌러보기) */
+:root{
+  --bg:#f6f8f4; --surface:#ffffff; --fg:#1d261c; --muted:#5a6658; --line:#d9e0d4;
+  --accent:#2f6b3a; --accent-soft:#e3efe0; --warn:#a86a00;
+  --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a13; --surface:#1d251c; --fg:#e8eee5; --muted:#a3b09f; --line:#33402f;
+  --accent:#7cc483; --accent-soft:#24361f; --warn:#e0b050; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a13; --surface:#1d251c; --fg:#e8eee5; --muted:#a3b09f; --line:#33402f;
+  --accent:#7cc483; --accent-soft:#24361f; --warn:#e0b050; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+h1{font-size:2rem;font-weight:900}
+h2{font-size:1.45rem;font-weight:900;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .step{font-size:.85rem;font-weight:700;color:var(--accent);letter-spacing:.04em}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.lead{color:var(--muted);max-width:62ch}
+section{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+table.spec{width:100%;border-collapse:collapse;font-size:1rem}
+table.spec th,table.spec td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.spec th{width:9em;color:var(--muted);font-weight:500}
+.tblwrap{overflow-x:auto}
+.ok{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-left:6px}
+.new{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);margin-left:6px}
+
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+@media (max-width:880px){.studio{grid-template-columns:minmax(0,1fr)}}
+.controls{display:flex;flex-direction:column;gap:22px;min-width:0}
+.ctl h3{margin-bottom:8px}
+.ctl .opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:1rem;font-weight:700;padding:12px 16px;border-radius:12px;border:2px solid var(--line);
+  background:var(--surface);color:var(--fg);cursor:pointer;min-height:52px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ctl small{display:block;color:var(--muted);margin-top:6px;font-size:.9rem}
+.changes{border:2px dashed var(--accent);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.changes ul,.changes ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.palopt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;flex:1 1 200px}
+.palopt .sw{display:flex;gap:5px;align-items:center}
+.palopt .sw i{display:inline-block;width:22px;height:5px;border-radius:3px}
+.palopt .sw i.now{height:8px}
+.palopt span.d{font-weight:400;font-size:.88rem;color:var(--muted);line-height:1.45}
+.palopt[aria-pressed="true"] span.d{color:var(--fg)}
+
+/* ── 휴대폰 시안: 흰 바탕 검은 글씨로 고정. 가장 작은 글씨도 기본의 90% 이상, 누르는 것은 모두 48px 이상 ── */
+.phone{width:100%;max-width:400px;margin:0 auto;border-radius:36px;padding:12px;background:#222a21;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.screen{border-radius:26px;overflow:hidden;height:780px;display:flex;flex-direction:column;
+  --p-bg:#ffffff;--p-fg:#111111;--p-muted:#333333;--p-line:#cfcfcf;--p-card:#f3f3f3;--p-good:#1d7a2e;--p-up:#c62828;--p-dn:#1565c0;
+  background:var(--p-bg);color:var(--p-fg);font-size:var(--p-fs,18px);color-scheme:light;line-height:1.5}
+.screen button{font:inherit}
+.screen button:focus-visible,.screen input:focus-visible{outline:3px solid var(--p-dn);outline-offset:2px}
+.pbar{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.pbtn{font-size:.9em!important;font-weight:700;min-height:48px;padding:6px 14px;border-radius:12px;border:2px solid #9a9a9a;background:var(--p-card);color:var(--p-fg);cursor:pointer;white-space:nowrap}
+#fsBtn{margin-left:auto}
+.ptitle{padding:0 16px 10px;font-size:1.3em;font-weight:900;line-height:1.25;border-bottom:2px solid var(--p-line);word-break:keep-all}
+.stale{padding:10px 16px;font-weight:700;line-height:1.45;font-size:.95em}
+.stale.y{background:#fff1a8;color:#3d3000;border-bottom:2px solid #d9b800}
+.stale.r{background:#b71c1c;color:#ffffff}
+.pbody{flex:1;overflow-y:auto;padding:14px 14px 22px;display:flex;flex-direction:column;gap:16px}
+.hello{line-height:1.5}
+.hello b{display:block;font-size:1.05em;font-weight:900}
+.crops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crop{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:48px;padding:12px 6px;border-radius:16px;border:2px solid var(--p-line);background:var(--p-card);color:var(--p-fg);cursor:pointer}
+.crop svg{width:72px;height:72px}
+.crop .nm{font-size:1.05em;font-weight:900}
+.crop .pr{font-size:.95em;color:var(--p-muted);font-weight:700}
+.crop:last-child:nth-child(odd){grid-column:1/-1}
+.big{background:var(--p-card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.big .lab{font-size:.9em;color:var(--p-muted)}
+.big .num{font-size:2em;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.big #boxToggle{align-self:flex-start;margin-top:4px}
+.bxwrap{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+.bxl{font-size:.9em;font-weight:700;color:var(--p-muted)}
+.bxrow{display:flex;flex-wrap:wrap;gap:8px}
+.bxrow .tab{padding:6px 16px}
+.up{color:var(--p-up);font-weight:700}.dn{color:var(--p-dn);font-weight:700}
+.say{font-weight:700;font-size:1.05em;line-height:1.55;margin-bottom:10px}
+.g{color:var(--p-good);font-weight:900}
+.days{display:flex;gap:5px}
+.day{flex:1;text-align:center;padding:10px 0;border-radius:12px;border:2px solid var(--p-line);font-weight:900;font-size:1.05em;min-width:0}
+.day.go{background:var(--p-good);border-color:var(--p-good);color:#fff}
+.day.off{color:var(--p-muted);font-weight:500;font-size:.9em;display:flex;align-items:center;justify-content:center;line-height:1.2}
+.send{margin-top:10px;font-size:1.05em;font-weight:900;line-height:1.55;display:flex;flex-direction:column;gap:2px}
+.send .base{font-size:.9em;font-weight:500;color:var(--p-muted)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{font-size:.9em!important;font-weight:700;min-height:48px;padding:6px 4px;border-radius:12px;border:2px solid var(--p-line);background:var(--p-bg);color:var(--p-fg);cursor:pointer;word-break:keep-all;line-height:1.25}
+.tab[aria-pressed="true"]{background:var(--p-fg);color:var(--p-bg);border-color:var(--p-fg)}
+.wsel{grid-template-columns:repeat(auto-fit,minmax(5.4em,1fr))}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.divider{text-align:center;color:var(--p-muted);font-size:.9em}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.range label{display:flex;flex-direction:column;gap:3px;font-size:.9em;color:var(--p-muted);min-width:0}
+.range input{font:inherit;font-size:1em;min-height:48px;padding:6px;border:2px solid var(--p-line);border-radius:12px;background:var(--p-bg);color:var(--p-fg);width:100%;min-width:0}
+.chart{display:flex;flex-direction:column;gap:10px}
+.chart .cap{font-size:.9em;color:var(--p-muted);line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.yr{font-size:.9em!important;font-weight:700;display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 12px;border-radius:99px;border:2px solid var(--p-line);background:var(--p-bg);color:var(--p-fg);cursor:pointer}
+span.yr{cursor:default}
+.yr i{display:inline-block;width:18px;height:5px;border-radius:3px;background:var(--c)}
+.yr.now i{height:7px}
+.yr[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.lc{display:flex;flex-direction:column;gap:8px}
+.lc svg{width:100%;height:auto;display:block;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.tipping .toplab{display:none}
+.tipbox{border:3px solid var(--p-fg);border-radius:14px;padding:8px 10px 10px 12px;background:var(--p-bg);display:flex;flex-direction:column;gap:6px}
+.tt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tt b{font-size:1.25em;font-weight:900;line-height:1.25}
+.tclose{min-height:48px;min-width:48px;padding:4px 10px;border-radius:12px;border:2px solid #9a9a9a;background:var(--p-card);color:var(--p-fg);font-weight:700;cursor:pointer;font-size:.9em!important;white-space:nowrap}
+.trow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-variant-numeric:tabular-nums}
+.trow i{display:inline-block;width:18px;height:7px;border-radius:3px;align-self:center}
+.trow .ty{font-weight:700}
+.trow .tv{font-size:1.25em;font-weight:900}
+.trow .td{width:100%;padding-left:26px;font-size:.9em;color:var(--p-muted)}
+.hint{font-size:.9em;color:var(--p-muted)}
+.evs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.9em;line-height:1.45}
+.evs li{display:flex;gap:6px;align-items:baseline}
+.evs li::before{content:"▲";color:var(--c)}
+.nodata{background:var(--p-card);border-radius:12px;padding:14px;text-align:center;color:var(--p-muted)}
+.tip{background:var(--p-card);border-radius:14px;padding:12px 12px 12px 10px;line-height:1.55}
+.tip b{display:block;font-size:1.05em;margin:0 0 4px 2px}
+.tip ul{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:5px;list-style:disc}
+.src{font-size:.9em;color:var(--p-muted);line-height:1.45}
+.ex{font-size:.9em;color:var(--p-muted);text-align:center}
+
+ol.flow{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ask{border-left:4px solid var(--warn);padding-left:14px}
+ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <h1>가락시장 시세 앱 설계안</h1>
+  <p class="lead">정연규 선생님께 드리는 설계안 8판입니다. 출시 전 점검에서 정하신 10가지 수정을 모두 휴대폰 시안에 넣었습니다.</p>
+</header>
+
+<section>
+  <h2><span class="step">1단계</span>상담에서 정한 것</h2>
+  <div class="card tblwrap">
+    <table class="spec">
+      <tr><th>앱 이름</th><td>가락시장 시세<span class="ok">결정</span></td></tr>
+      <tr><th>색깔</th><td>흰 바탕에 검은 글씨. 오른 값은 빨강, 내린 값은 파랑으로 표시합니다.<span class="ok">결정</span></td></tr>
+      <tr><th>그래프</th><td>꺾은선 그래프. 월별과 주간은 5년 치를 한 그래프에 겹쳐 그리고, 연도마다 색을 다르게 합니다. 시장이 쉬는 날은 건너뛰고 선을 잇습니다. 그래프를 누르면 그날 가격이 크게 나옵니다.<span class="ok">결정</span></td></tr>
+      <tr><th>연도별 색</th><td>① 또렷한 구분색. 올해(2026) 굵은 남색, 2025 보라, 2024 분홍, 2023 청록, 2022 황토. 연도 단추와 목록은 모두 올해부터 차례로 내려갑니다.<span class="ok">결정</span></td></tr>
+      <tr><th>보는 기기</th><td>스마트폰. 바탕화면 아이콘을 눌러 엽니다.<span class="ok">결정</span></td></tr>
+      <tr><th>첫 화면</th><td>작물 그림 단추 5개 (땅두릅, 아스파라거스, 건고추, 고춧가루, 쌀)<span class="ok">결정</span></td></tr>
+      <tr><th>시세 자료</th><td>땅두릅·아스파라거스·건고추는 가락시장 경락가격. 고춧가루와 쌀은 농산물유통정보(KAMIS) 가격. 작물 화면 맨 아래에 출처를 적습니다.<span class="ok">결정</span></td></tr>
+      <tr><th>경매일 기준</th><td>새벽 경매 기준. "월요일 새벽 경매 → 일요일에 보내세요"를 크고 진하게 적습니다.<span class="ok">결정</span></td></tr>
+      <tr><th>첫 인사</th><td>"대한민국 최고의 농부 정연규님, 안녕하세요."<span class="ok">결정</span></td></tr>
+      <tr><th>가격 기준</th><td>가락시장에서 흔한 상자 단위로 시작합니다. 작물 화면의 [상자·등급 바꾸기]로 선생님 상자 크기와 등급에 맞추고, 고른 값은 기억합니다.<span class="ok">결정</span></td></tr>
+      <tr><th>재배 방식</th><td>아스파라거스는 하우스, 땅두릅은 노지<span class="ok">결정</span></td></tr>
+      <tr><th>출하 요일</th><td>제한 없음. 시장이 쉬는 날을 빼고 값이 높았던 요일 2~3개를 권합니다.<span class="ok">결정</span></td></tr>
+      <tr><th>편의 기능</th><td>모든 화면 위쪽에 [글씨 크게] 단추(고른 크기 기억). 누르는 단추는 모두 손가락보다 크게(48px 이상).<span class="ok">결정</span></td></tr>
+      <tr><th>자료 확인</th><td>새 자료가 하루 넘게 안 들어오면 노란 띠, 사흘 넘으면 빨간 띠로 알립니다. 시장 쉬는 날은 빼고 셉니다.<span class="ok">결정</span></td></tr>
+      <tr><th>설치·갱신</th><td>인터넷 주소로 열고, 매일 아침 시세를 자동으로 받아 옵니다. 비용은 들지 않습니다.<span class="ok">결정</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">시안 8판</span>휴대폰 화면 직접 눌러 보기</h2>
+  <p class="lead">작물 그림을 누르고 [날짜] [주간] [월] [연도]를 눌러 보세요. 그래프를 손가락으로 누르면 그날 가격이 크게 나옵니다. 숫자는 모두 <b>예시</b>입니다.</p>
+  <div class="studio">
+    <div class="controls">
+      <div class="changes">
+        <h3>이번에 고친 것 (8판 · 출시 전 필수 10가지)</h3>
+        <ol>
+          <li><b>보낼 날 안내</b>: 자리는 그대로 두고, "→ 일요일에 보내세요"를 크고 굵은 초록 글씨로 바꿨습니다.</li>
+          <li><b>단추 크기</b>: 누르는 것은 모두 높이 48px 이상이고, 단추 사이도 넓혔습니다.</li>
+          <li><b>작은 글씨</b>: 가장 작은 글씨도 기본의 90% 이상이고, 흐린 회색은 진하게 바꿨습니다. 그래프 숫자도 커졌습니다.</li>
+          <li><b>[글씨 크게]</b>: 모든 화면 위쪽에 있고, 고른 크기를 다음에도 기억합니다.</li>
+          <li><b>날짜 빠른 단추</b>: [지난 1달] [지난 3달] [작년 이맘때] [올해 처음부터]를 넣었고, 달력은 그 아래에 있습니다.</li>
+          <li><b>추천 문구</b>: "지난 8주 동안 … 값이 높았어요. 그래서 이번 주도 …을 권해요."로 바꿨습니다.</li>
+          <li><b>상자·등급</b>: 오늘 시세 칸의 [상자·등급 바꾸기]로 고르면 모든 가격이 바뀌고, 고른 값을 기억합니다.</li>
+          <li><b>오래된 자료 경고</b>: 아래 [갱신 멈춤 시험]으로 노란 띠와 빨간 띠를 볼 수 있습니다.</li>
+          <li><b>자료 출처</b>: 작물 화면 맨 아래에 알기 쉬운 말로 적었습니다.</li>
+          <li><b>그래프 누르기</b>: 그래프 아무 곳이나 누르면 그날 날짜와 가격이 그래프 위에 크게 나옵니다. 문지르면 따라 움직입니다.</li>
+        </ol>
+      </div>
+      <div class="ctl">
+        <h3>예시 날짜 바꿔 보기</h3>
+        <div class="opts" data-group="demo">
+          <button class="opt" type="button" id="dm-0" data-v="0" aria-pressed="true">지금 (11월 28일)</button>
+          <button class="opt" type="button" id="dm-1" data-v="1" aria-pressed="false">추석 무렵 (9월 29일)</button>
+          <button class="opt" type="button" id="dm-2" data-v="2" aria-pressed="false">설 무렵 (2월 20일)</button>
+          <button class="opt" type="button" id="dm-3" data-v="3" aria-pressed="false">봄 (4월 10일)</button>
+        </div>
+        <small>시안에서만 쓰는 단추입니다. 명절 표시는 [추석 무렵]이나 [설 무렵]에서 [주간]을 보세요. 땅두릅은 [봄]에만 그래프가 나옵니다.</small>
+      </div>
+      <div class="ctl">
+        <h3>갱신 멈춤 시험</h3>
+        <div class="opts" data-group="stall">
+          <button class="opt" type="button" id="sl-0" data-v="0" aria-pressed="true">정상</button>
+          <button class="opt" type="button" id="sl-1" data-v="1" aria-pressed="false">하루 멈춤</button>
+          <button class="opt" type="button" id="sl-3" data-v="3" aria-pressed="false">사흘 멈춤</button>
+        </div>
+        <small>자동 갱신이 멈췄을 때 휴대폰 맨 위에 나오는 띠를 확인하는 시안 전용 단추입니다.</small>
+      </div>
+      <div class="ctl">
+        <h3>글씨 크기 (시험해 보기)</h3>
+        <div class="opts" data-group="fs">
+          <button class="opt" type="button" id="fs-1" data-v="16px" aria-pressed="false">보통</button>
+          <button class="opt" type="button" id="fs-2" data-v="18px" aria-pressed="true">크게</button>
+          <button class="opt" type="button" id="fs-3" data-v="21px" aria-pressed="false">아주 크게</button>
+        </div>
+        <small>휴대폰 속 [글씨 크게] 단추와 같은 기능입니다.</small>
+      </div>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="screen" id="screen">
+          <div class="pbar">
+            <button class="pbtn" type="button" id="backBtn" hidden>◀ 처음으로</button>
+            <button class="pbtn" type="button" id="fsBtn">글씨 크게</button>
+          </div>
+          <div class="ptitle" id="appName">가락시장 시세</div>
+          <div class="stale" id="stale" role="status" hidden></div>
+          <div class="pbody" id="pbody"></div>
+        </div>
+      </div>
+      <p style="margin-top:10px;text-align:center;color:var(--muted);font-size:.85rem">예시 화면 · 숫자는 실제 시세가 아닙니다</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">설계</span>작물 화면 구성</h2>
+  <div class="grid2">
+    <div class="card"><h3>위에서부터 차례로</h3><ul class="plain">
+      <li><b>오늘 시세</b>: 상자 가격을 큰 숫자로 보여 드리고, 지난 경매보다 올랐는지 내렸는지 적습니다. [상자·등급 바꾸기]로 상자 크기와 등급을 고릅니다.</li>
+      <li><b>추천 요일</b>: "지난 8주 동안 월, 일요일 값이 높았어요. 그래서 이번 주도 월, 일요일을 권해요." 요일 칸은 초록으로 칠합니다.</li>
+      <li><b>보낼 날</b>: "월요일 새벽 경매 → 일요일에 보내세요"를 크고 굵게 적습니다.</li>
+      <li><b>기간 단추</b>: 날짜, 주간, 월, 연도</li>
+      <li><b>그래프</b>: 누르면 그날 가격이 크게 나옵니다.</li>
+      <li><b>그래프 읽기</b>: 지금 보시는 그래프를 점(•) 3~5줄로 요약합니다.</li>
+      <li><b>자료 출처</b>: 맨 아래에 적습니다.</li>
+    </ul></div>
+    <div class="card"><h3>기간별 그래프</h3><ul class="plain">
+      <li><b>날짜</b>: [지난 1달] [지난 3달] [작년 이맘때] [올해 처음부터] 단추로 고르거나, 달력에서 시작 날짜와 종료 날짜를 고릅니다(한 번에 1년까지). 다른 해의 같은 날짜를 더해 비교할 수 있습니다.</li>
+      <li><b>주간</b>: 최근 1주, 2주, 3주, 4주 중에서 고릅니다. 다른 해의 같은 기간을 더해 비교할 수 있고, 명절을 표시합니다.</li>
+      <li><b>월</b>: 1~12월. 5년 치를 처음부터 겹쳐 그립니다. 연도 단추를 누르면 그 해의 선이 꺼집니다.</li>
+      <li><b>연도</b>: 5년 동안의 해마다 평균</li>
+      <li>올해는 굵은 남색 선입니다.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="step">설계</span>그래프에 표시하는 날</h2>
+  <div class="card"><ul class="plain">
+    <li><b>설날, 추석</b>: 명절 앞 1~2주는 대목이라 값이 오르고, 연휴에는 시장이 쉬며, 연휴 뒤에는 값이 내립니다. 날짜가 해마다 달라서 연도별로 제 위치에 표시합니다.</li>
+    <li><b>정월대보름</b>: 나물과 오곡 찾는 사람이 늘어 땅두릅, 쌀 값에 영향을 줍니다.</li>
+    <li><b>신정</b>: 시장이 쉬어서 앞뒤 날 물량과 값이 흔들립니다.</li>
+    <li>시장이 쉬는 날은 그래프에서 건너뛰고, 경매가 있던 날끼리 선을 잇습니다.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2><span class="step">설계</span>매일 자동 갱신 방식</h2>
+  <div class="card"><ol class="flow">
+    <li>매일 아침 6시, GitHub 서버의 작은 프로그램이 가락시장 경락가격(공공데이터포털)과 농산물유통정보(KAMIS) 쌀·고춧가루 가격을 받아 옵니다.</li>
+    <li>받은 자료를 차곡차곡 쌓아 둡니다. 처음 한 번은 지난 5년 치를 한꺼번에 받습니다.</li>
+    <li>선생님이 휴대폰 아이콘을 누르시면 쌓인 자료로 화면을 보여 드립니다. 새 자료가 하루 넘게 안 들어오면 화면 맨 위에 노란 띠, 사흘 넘으면 빨간 띠가 나옵니다.</li>
+  </ol>
+  <p style="margin-top:12px;color:var(--muted)">이 과정에는 AI가 들어가지 않아서 Claude 토큰도, 비용도 들지 않습니다.</p></div>
+</section>
+
+<section>
+  <h2><span class="step">준비</span>자녀분께 부탁드릴 것</h2>
+  <div class="card"><div class="ask"><h3>한 번만, 모두 무료</h3><ul class="plain">
+    <li>GitHub 계정 1개 (앱을 올려 둘 곳)</li>
+    <li>공공데이터포털 인증키 (가락시장 시세용)</li>
+    <li>KAMIS 인증키 (쌀·고춧가루 시세용)</li>
+  </ul></div></div>
+</section>
+
+</div>
+
+<script>
+(function(){
+const DAYS=['월','화','수','목','금','토','일'];
+const YEARS=[2022,2023,2024,2025,2026];
+const YDESC=YEARS.slice().reverse(); /* 화면에 보여 줄 때는 올해부터 내림차순 */
+const YC={2022:'#B59B6A',2023:'#2A9D8F',2024:'#E0609F',2025:'#8E5BB5',2026:'#2B4C9B'};
+const ICON={
+ dd:'<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 74V30" stroke="#7a4b2a" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="28" cy="30" rx="14" ry="7" transform="rotate(-35 28 30)" fill="#6aa84f"/><ellipse cx="52" cy="30" rx="14" ry="7" transform="rotate(35 52 30)" fill="#6aa84f"/><ellipse cx="40" cy="16" rx="7" ry="13" fill="#8bc34a"/><ellipse cx="30" cy="48" rx="11" ry="5" transform="rotate(-25 30 48)" fill="#93c47d"/><ellipse cx="50" cy="48" rx="11" ry="5" transform="rotate(25 50 48)" fill="#93c47d"/></svg>',
+ asp:'<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="#3f8f3a"><path d="M24 76V22q0-12 6-14q6 2 6 14v54z"/><path d="M37 76V14q0-11 6-12q6 1 6 12v62z"/><path d="M50 76V24q0-11 6-13q6 2 6 13v52z"/></g><g fill="#2d6a29"><path d="M27 34l9-3v3l-9 3zM40 26l9-3v3l-9 3zM53 36l9-3v3l-9 3z"/></g><rect x="20" y="56" width="46" height="8" rx="3" fill="#c8a24a"/></svg>',
+ gc:'<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M52 12q8 0 8 8" stroke="#3f6b2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 20q8 4 4 18q-6 22-34 34q-6 2-4-4q20-16 22-38q2-10 12-10z" fill="#9e1b1b"/><path d="M48 26q-2 14-14 30" stroke="#c94040" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ gg:'<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M18 40q22-20 44 0z" fill="#c62828"/><circle cx="30" cy="34" r="2" fill="#8e1414"/><circle cx="44" cy="30" r="2" fill="#8e1414"/><circle cx="52" cy="36" r="2" fill="#8e1414"/><path d="M10 40h60q-2 26-30 28q-28-2-30-28z" fill="#8d6e63"/><path d="M14 44h52" stroke="#6d4c41" stroke-width="3"/></svg>',
+ rice:'<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M14 40q26-26 52 0z" fill="#f5f1e6" stroke="#cfc6ad" stroke-width="2"/><g fill="#e8dfc6"><ellipse cx="30" cy="34" rx="3" ry="1.6"/><ellipse cx="40" cy="28" rx="3" ry="1.6"/><ellipse cx="50" cy="34" rx="3" ry="1.6"/><ellipse cx="40" cy="36" rx="3" ry="1.6"/></g><path d="M10 40h60q-2 26-30 28q-28-2-30-28z" fill="#3e6fb0"/><path d="M22 52h36" stroke="#cfe0f5" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+const SRC_G='자료: 가락시장 경락가격 (서울시농수산식품공사, 공공데이터포털)';
+const SRC_K='자료: 농산물유통정보 KAMIS (한국농수산식품유통공사)';
+const GR={'특':1,'상':0.85,'중':0.7};
+/* 기준 가격(wk·mon·yr)은 baseKg·baseGr 기준. 화면에서는 고른 상자·등급으로 환산 */
+const C=[
+ {id:'dd',seed:11,name:'땅두릅',baseKg:1,baseGr:'특',sizes:[1,2,4],pack:'상자',src:SRC_G,round:100,wk:[19400,17600,17100,18600,16900,null,19100],
+  mon:[null,null,22000,15000,9000,7000,null,null,null,null,null,null],yr:[13800,14600,15100,15900,16400],
+  best:'3월 말 ~ 4월 중순',how:'노지라 크게 당기기는 어렵지만, 3월 초에 비닐 터널을 씌우면 1~2주 일찍 수확할 수 있어요.'},
+ {id:'asp',seed:23,name:'아스파라거스',baseKg:1,baseGr:'특',sizes:[1,2,4],pack:'상자',src:SRC_G,round:100,wk:[13400,12100,11300,12600,11000,null,12900],
+  mon:[null,19000,17500,13000,9500,8800,10500,12000,13500,14000,15500,null],yr:[11800,12300,12900,13600,14200],
+  best:'2월 말 ~ 4월 초, 9~11월',how:'2월 초에 하우스 보온을 시작하면 첫 수확을 2월 말로 당길 수 있어요. 5~6월에는 수확을 줄이고 가을 순을 키우세요.'},
+ {id:'gc',seed:37,name:'건고추',baseKg:15,baseGr:'상',sizes:[15,30],pack:'포대',src:SRC_G,round:1000,wk:[318000,309000,305000,314000,302000,null,316000],
+  mon:[300000,305000,312000,320000,330000,338000,342000,325000,268000,276000,290000,296000],yr:[268000,301000,285000,296000,312000],
+  best:'출하는 이듬해 5~7월',how:'햇고추가 쏟아지는 9월은 피하시고, 저온 창고에 두셨다가 봄부터 나눠 내세요.'},
+ {id:'gg',seed:41,name:'고춧가루',baseKg:1,baseGr:'상',sizes:[1,0.5],pack:'',src:SRC_K,round:100,wk:[24900,24700,24600,24800,24500,null,24900],
+  mon:[23800,23600,23500,23700,23900,24100,24300,24600,24900,25600,26400,25200],yr:[21500,23800,23100,24200,24800],
+  best:'10~11월 (김장철)',how:'9월에 고추를 빻아 두셨다가 10월 중순부터 내세요.'},
+ {id:'rice',seed:53,name:'쌀',baseKg:20,baseGr:'상',sizes:[20,10],pack:'',src:SRC_K,round:100,wk:[54900,54800,54800,54900,54700,null,null],
+  mon:[53500,53800,54200,54900,55600,56400,57800,58600,57200,52400,52800,53200],yr:[49800,47200,51500,53900,54800],
+  best:'출하는 7~9월',how:'햅쌀이 나오는 10월은 피하시고, 저장 여건이 되시면 일부를 여름까지 두셨다가 내세요.'}
+];
+C.forEach(c=>{const nn=c.wk.filter(v=>v!=null),m=nn.reduce((a,b)=>a+b,0)/nn.length;c.wf=c.wk.map(v=>v==null?null:v/m);
+  c.yrMean=c.yr.reduce((a,b)=>a+b,0)/5});
+
+/* ── 저장 (실패해도 앱은 계속 동작) ── */
+const LS={get(k){try{return localStorage.getItem('garak.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('garak.'+k,v)}catch(e){}}};
+const FS=['16px','18px','21px'];
+
+/* ── 한국 명절 ── */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const EV={},CLOSE=new Set(),FEST=[];
+function addEv(k,name){(EV[k]=EV[k]||[]).push(name)}
+const LUNAR={
+ '설날':['2022-02-01','2023-01-22','2024-02-10','2025-01-29','2026-02-17'],
+ '추석':['2022-09-10','2023-09-29','2024-09-17','2025-10-06','2026-09-25'],
+ '정월대보름':['2022-02-15','2023-02-05','2024-02-24','2025-02-12','2026-03-03']};
+Object.entries(LUNAR).forEach(([n,ds])=>ds.forEach(k=>{
+  if(n==='설날'||n==='추석'){addEv(k,n+' · 시장 쉼, 앞 1~2주 대목');const d=new Date(k+'T00:00:00');FEST.push({d,n});
+    [-1,0,1].forEach(o=>{const x=new Date(d);x.setDate(x.getDate()+o);CLOSE.add(ymd(x))})}
+  else addEv(k,n+' · 나물·오곡 수요')}));
+YEARS.forEach(y=>{addEv(y+'-01-01','신정 · 시장 쉼');CLOSE.add(y+'-01-01')});
+
+/* ── 상태 ── */
+const DEMOS=[new Date(2026,10,28),new Date(2026,8,29),new Date(2026,1,20),new Date(2026,3,10)];
+const st={demo:0,stall:0,fs:FS.includes(LS.get('fs'))?LS.get('fs'):'18px',view:'home',crop:null,period:'주간',
+  hide:new Set(),cmp:new Set(),weeks:2,from:null,to:null,quick:null,boxOpen:false,box:{}};
+C.forEach(c=>{let b=null;try{b=JSON.parse(LS.get('box.'+c.id)||'null')}catch(e){}
+  st.box[c.id]=(b&&c.sizes.includes(b.kg)&&GR[b.gr])?b:{kg:c.baseKg,gr:c.baseGr}});
+const NOW=()=>DEMOS[st.demo];
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayDiff=(a,b)=>Math.round((a-b)/86400000);
+const mClosed=d=>d.getDay()===6||CLOSE.has(ymd(d)); /* 가락시장 쉬는 날(토요일·설·추석 연휴·신정) */
+/* 자료가 마지막으로 들어온 날. [갱신 멈춤 시험]이면 시장 여는 날을 그만큼 놓친 것으로 계산 */
+function dataEnd(){const n=NOW();if(!st.stall)return new Date(n);let d=new Date(n),miss=0;while(miss<st.stall){if(!mClosed(d))miss++;d=addD(d,-1)}return d}
+let END=dataEnd();
+
+/* ── 예시 시세 (실제 앱에서는 가락시장·KAMIS 자료로 바뀜) ── */
+function rnd(a,b,c){let h=(a*374761393+b*668265263+c*2147483647)>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return ((h^(h>>>16))>>>0)/4294967296}
+function festF(date){let f=1;FEST.forEach(F=>{const d=dayDiff(F.d,date);
+  if(d>=2&&d<=10)f*=1+0.2*Math.max(0,1-Math.abs(d-3)/8);else if(d<=-2&&d>=-7)f*=0.9});return f}
+function base(c,date){const m=date.getMonth(),v=c.mon[m];if(v==null)return null;const off=(date.getDate()-15)/30,nb=c.mon[(m+(off>=0?1:-1)+12)%12];return nb==null?v:v+(nb-v)*Math.abs(off)}
+const yf=(c,y)=>c.yr[y-2022]/c.yrMean;
+const ymN=(c,y,m)=>1+(rnd(c.seed,y,m)-0.5)*0.12;
+const boxF=c=>{const b=st.box[c.id];return b.kg/c.baseKg*GR[b.gr]/GR[c.baseGr]};
+const rnd2=(c,v)=>Math.round(v/c.round)*c.round;
+function closed(c,date){return c.wk[(date.getDay()+6)%7]==null||CLOSE.has(ymd(date))}
+function price(c,date){const y=date.getFullYear();if(y<2022||date>END)return null;if(closed(c,date))return null;const b=base(c,date);if(b==null)return null;
+  const v=b*yf(c,y)*ymN(c,y,date.getMonth())*(1+(rnd(c.seed,y*400+date.getMonth()*32+date.getDate(),7)-0.5)*0.05)*c.wf[(date.getDay()+6)%7]*festF(date);
+  return rnd2(c,v*boxF(c))}
+function why(c,date){if(date.getFullYear()<2022)return '자료 없음';if(date>END)return '아직 자료 없음';if(closed(c,date))return '시장 쉼';if(base(c,date)==null)return '출하 없음';return '자료 없음'}
+function monthVal(c,y,m){if(y>END.getFullYear()||(y===END.getFullYear()&&m>END.getMonth()))return null;if(c.mon[m]==null)return null;
+  return rnd2(c,c.mon[m]*yf(c,y)*ymN(c,y,m)*boxF(c))}
+function marketDays(c,end,count,maxBack){const out=[];let d=new Date(end);for(let i=0;i<maxBack&&out.length<count;i++){const p=price(c,d);if(p!=null)out.unshift({d:new Date(d),v:p});d=addD(d,-1)}return out}
+const avg=a=>{const f=a.filter(v=>v!=null);return f.length?f.reduce((x,y)=>x+y,0)/f.length:null};
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const short=n=>n>=100000?Math.round(n/1000).toLocaleString('ko-KR')+'천':Math.round(n).toLocaleString('ko-KR');
+const pct=(a,b)=>Math.round((a/b-1)*100);
+const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+const dw=d=>DAYS[(d.getDay()+6)%7];
+const mdw=d=>md(d)+'('+dw(d)+')';
+const kdate=d=>(d.getMonth()+1)+'월 '+d.getDate()+'일';
+const ky=d=>d.getFullYear()+'년 '+kdate(d);
+const tipDate=d=>(d.getFullYear()!==NOW().getFullYear()?d.getFullYear()+'년 ':'')+kdate(d)+' ('+dw(d)+')';
+const kgL=kg=>kg<1?Math.round(kg*1000)+'g':kg+'kg';
+const unit=c=>{const b=st.box[c.id];return kgL(b.kg)+(c.pack?' '+c.pack:'')+' · '+b.gr};
+const joinDays=idx=>idx.slice().sort((a,b)=>a-b).map(i=>DAYS[i]).join(', ')+'요일';
+
+const QUICK=[['1m','지난 1달'],['3m','지난 3달'],['ly','작년 이맘때'],['ytd','올해 처음부터']];
+function quickRange(q){const e=END;
+  if(q==='1m')return{f:addD(e,-30),t:new Date(e)};
+  if(q==='3m')return{f:addD(e,-90),t:new Date(e)};
+  if(q==='ly'){const m=new Date(e.getFullYear()-1,e.getMonth(),e.getDate());return{f:addD(m,-14),t:addD(m,14)}}
+  return{f:new Date(e.getFullYear(),0,1),t:new Date(e)}}
+function getRange(c){const lo=new Date(2022,0,1);let note='';
+  let to=st.to?new Date(st.to):new Date(END),from;
+  if(st.from)from=new Date(st.from);else{const m=marketDays(c,END,14,60);from=m.length?m[0].d:addD(END,-20)}
+  const clamp=d=>d>END?new Date(END):d<lo?new Date(lo):d;from=clamp(from);to=clamp(to);if(from>to){const t=from;from=to;to=t}
+  if(dayDiff(to,from)>366){from=addD(to,-366);note='한 번에 1년까지 볼 수 있어요. 종료 날짜에서 1년 전부터 보여 드려요.'}
+  return{from,to,note}}
+
+function weekdayAvgs(c){const sums=Array(7).fill(0),cnt=Array(7).fill(0);let d=new Date(END);
+  for(let i=0;i<56;i++){const p=price(c,d);if(p!=null){const w=(d.getDay()+6)%7;sums[w]+=p;cnt[w]++}d=addD(d,-1)}
+  return sums.map((s,i)=>cnt[i]?s/cnt[i]:null)}
+function topDays(wa){const r=wa.map((v,i)=>[v,i]).filter(x=>x[0]!=null).sort((a,b)=>b[0]-a[0]);if(r.length<2)return r.map(x=>x[1]);
+  const t=[r[0][1],r[1][1]];if(r[2]&&r[2][0]>=r[1][0]*0.98)t.push(r[2][1]);return t}
+
+/* ── 꺾은선 그래프 + 누르면 그날 가격 ── */
+const CH={};let chSeq=0;
+function svgFont(){const pb=document.getElementById('pbody');const w=Math.max(220,(pb&&pb.clientWidth?pb.clientWidth:372)-28);return parseFloat(st.fs)*0.9*360/w}
+function lineChart(o){
+  const k='c'+(++chSeq),f=svgFont(),W=360,pr=14,pl=Math.round(f*3.4+8),pt=Math.round(f*1.9+6),pb=Math.round(f*2.1+14),H=Math.round(190+f*3.2),n=o.labels.length;
+  const vis=o.series.filter(s=>!s.hidden),all=vis.flatMap(s=>s.vals).filter(v=>v!=null);
+  if(!all.length)return '<div class="nodata">고르신 연도에 보여 드릴 값이 없어요.</div>';
+  let mn=Math.min(...all),mx=Math.max(...all);if(mx===mn){mx*=1.05;mn*=0.95}
+  const lo=mn-(mx-mn)*0.12,hi=mx+(mx-mn)*0.18;
+  const x=i=>pl+(W-pl-pr)*(n===1?0.5:i/(n-1)),y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+  const fs=f.toFixed(1);let g='';
+  [0,0.5,1].forEach(q=>{const v=mn+(mx-mn)*q,yy=y(v).toFixed(1);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e2e2e2" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(+yy+f*0.35).toFixed(1)+'" text-anchor="end" font-size="'+fs+'" fill="#333">'+short(v)+'</text>'});
+  (o.markers||[]).forEach(m=>{const xx=x(m.i).toFixed(1),yb=H-pb;g+='<line x1="'+xx+'" x2="'+xx+'" y1="'+pt+'" y2="'+yb+'" stroke="'+m.color+'" stroke-width="1.4" stroke-dasharray="4 3" opacity=".6"/><path d="M'+(xx-6)+' '+(yb+11)+'L'+xx+' '+(yb+2)+'L'+(+xx+6)+' '+(yb+11)+'z" fill="'+m.color+'"/>'});
+  vis.slice().sort((a,b)=>a.w-b.w).forEach(s=>{let p='',pen=false;s.vals.forEach((v,i)=>{if(v!=null){p+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true}});
+    g+='<path d="'+p+'" fill="none" stroke="'+s.color+'" stroke-width="'+s.w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    s.vals.forEach((v,i)=>{if(v!=null&&((s.main&&n<=40)||s.vals.filter(z=>z!=null).length===1))g+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(s.main?3.8:3)+'" fill="'+s.color+'"/>'})});
+  const mainS=vis.find(s=>s.main);
+  if(mainS&&o.top){const t=mainS.vals.map((v,i)=>[v,i]).filter(z=>z[0]!=null).sort((a,b)=>b[0]-a[0])[0];
+    if(t){g+='<g class="toplab"><circle cx="'+x(t[1])+'" cy="'+y(t[0])+'" r="7" fill="none" stroke="'+mainS.color+'" stroke-width="2.5"/><text x="'+Math.min(Math.max(x(t[1]),pl+f*1.8),W-pr-f*1.8)+'" y="'+(y(t[0])-12)+'" text-anchor="middle" font-size="'+(f*1.05).toFixed(1)+'" font-weight="900" fill="#111">'+short(t[0])+'</text></g>'}}
+  const maxL=Math.max(2,Math.floor((W-pl-pr)/(f*3.3))),every=Math.ceil(n/maxL);
+  o.labels.forEach((l,i)=>{if(i%every===0)g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="'+fs+'" fill="#333">'+l+'</text>'});
+  CH[k]={x,y,n,o,vis,pt,pb,H,W,pl,pr,cur:null};
+  return '<div class="lc" data-ch="'+k+'"><div class="tipbox" hidden></div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.aria+'">'+g+'<g class="hl"></g></svg></div>'}
+function lcEl(k){return document.querySelector('.lc[data-ch="'+k+'"]')}
+function showTip(k,i){const c=CH[k],el=lcEl(k);if(!c||!el)return;c.cur=i;
+  const svg=el.querySelector('svg'),xx=c.x(i).toFixed(1);svg.classList.add('tipping');
+  const ord=c.vis.slice().sort((a,b)=>(b.main?1:0)-(a.main?1:0)||b.y-a.y),mainS=c.vis.find(s=>s.main),mv=mainS?mainS.vals[i]:null;
+  let g='<line x1="'+xx+'" x2="'+xx+'" y1="'+(c.pt-6)+'" y2="'+(c.H-c.pb)+'" stroke="#111" stroke-width="2"/>',rows='';
+  ord.forEach(s=>{const v=s.vals[i];
+    if(v!=null)g+='<circle cx="'+xx+'" cy="'+c.y(v).toFixed(1)+'" r="7.5" fill="#fff" stroke="'+s.color+'" stroke-width="4"/>';
+    let d='';if(!s.main&&v!=null&&mv!=null){const df=v-mv;d='<span class="td">'+(df===0?c.o.mainWord+'와 같음':c.o.mainWord+'보다 '+won(Math.abs(df))+' '+(df>0?'높음':'낮음'))+'</span>'}
+    rows+='<div class="trow"><i style="background:'+s.color+'"></i><span class="ty">'+s.name+'</span><span class="tv">'+(v!=null?won(v):c.o.why(s,i))+'</span>'+d+'</div>'});
+  el.querySelector('.hl').innerHTML=g;
+  const tb=el.querySelector('.tipbox');tb.innerHTML='<div class="tt"><b>'+c.o.tips[i]+'</b><button class="tclose" type="button">닫기 ✕</button></div>'+rows;tb.hidden=false}
+function hideTip(k){const c=CH[k],el=lcEl(k);if(c)c.cur=null;if(!el)return;el.querySelector('.tipbox').hidden=true;el.querySelector('.hl').innerHTML='';el.querySelector('svg').classList.remove('tipping')}
+function idxFrom(k,e){const c=CH[k],r=lcEl(k).querySelector('svg').getBoundingClientRect(),xv=(e.clientX-r.left)*c.W/r.width;
+  if(c.n===1)return 0;return Math.max(0,Math.min(c.n-1,Math.round((xv-c.pl)/(c.W-c.pl-c.pr)*(c.n-1))))}
+
+/* 연도 단추 — mode 'all': 5년 모두 보이고 눌러서 끄기(월) · 'cmp': 올해만 보이고 눌러서 더하기(날짜·주간) */
+const shown=(y,mode)=>mode==='cmp'?(y===2026||st.cmp.has(y)):!st.hide.has(y);
+function legend(mode){
+  if(mode==='cmp')return '<div class="legend"><span class="yr now" style="--c:'+YC[2026]+'"><i></i>2026 올해</span>'+
+    YDESC.filter(y=>y!==2026).map(y=>'<button class="yr add" type="button" data-yr="'+y+'" data-mode="cmp" aria-pressed="'+st.cmp.has(y)+'" style="--c:'+YC[y]+'"><i></i>'+(st.cmp.has(y)?'':'+ ')+y+'</button>').join('')+
+    '</div>';
+  return '<div class="legend">'+YDESC.map(y=>'<button class="yr'+(y===2026?' now':'')+'" type="button" data-yr="'+y+'" data-mode="all" aria-pressed="'+!st.hide.has(y)+'" style="--c:'+YC[y]+'"><i></i>'+(st.hide.has(y)?'+ ':'')+y+(y===2026?' 올해':'')+'</button>').join('')+'</div>'}
+function mkYears(valsFn,datesFn,mode){return YEARS.map(y=>({y,name:y===2026?'2026 올해':String(y),color:YC[y],w:y===2026?4:2.6,main:y===2026,hidden:!shown(y,mode),vals:valsFn(y),dates:datesFn?datesFn(y):null}))}
+function eventMarks(dates,mode){const markers=[],evl=[];
+  YDESC.forEach(y=>{if(!shown(y,mode))return;dates.forEach((d,i)=>{const t=new Date(y,d.getMonth(),d.getDate()),k=ymd(t);
+    if(EV[k]){markers.push({i,color:YC[y]});evl.push('<li style="--c:'+YC[y]+'"><span><b>'+y+'</b> '+kdate(t)+'('+dw(t)+') '+EV[k].join(', ')+'</span></li>')}})});
+  return{markers,list:evl.length?'<ul class="evs">'+evl.join('')+'</ul>':''}}
+
+/* ── 기간별 그래프 + 그래프 읽기 ── */
+function view(c){
+  const p=st.period,U=unit(c);let cap='',chart='',bul=[],extra='';
+  if(p==='날짜'){
+    const r=getRange(c),Y0=r.from.getFullYear();
+    const pick='<div class="qgrid">'+QUICK.map(([q,l])=>'<button class="tab qbtn" type="button" data-q="'+q+'" aria-pressed="'+(st.quick===q)+'">'+l+'</button>').join('')+'</div>'+
+      '<p class="divider">── 날짜 직접 고르기 ──</p>'+
+      '<div class="range"><label for="dFrom">시작 날짜<input type="date" id="dFrom" value="'+ymd(r.from)+'" min="2022-01-01" max="'+ymd(END)+'"></label>'+
+      '<label for="dTo">종료 날짜<input type="date" id="dTo" value="'+ymd(r.to)+'" min="2022-01-01" max="'+ymd(END)+'"></label></div>'+
+      '<button class="pbtn" type="button" id="rangeReset" style="align-self:flex-start">최근 2주로 되돌리기</button>'+(r.note?'<p class="hint">'+r.note+'</p>':'');
+    const rows=[];for(let d=new Date(r.from);d<=r.to;d=addD(d,1)){const v=price(c,d);if(v!=null)rows.push({d:new Date(d),v})}
+    cap=ky(r.from)+' ~ '+ky(r.to)+' · 경매 '+rows.length+'번 · '+U;
+    if(rows.length<2)return{cap,chart:pick+'<div class="nodata">고르신 기간에는 '+c.name+' 경매가 없어요.<br>출하 철('+c.best+')로 날짜를 바꿔 보세요.</div>',bul:['출하 철: '+c.best]};
+    const ds=rows.map(o=>o.d),shift=(d,k)=>new Date(d.getFullYear()+(k-Y0),d.getMonth(),d.getDate());
+    const others=YDESC.filter(k=>k!==Y0),col=k=>k===2026?YC[Y0]:YC[k];
+    const series=[{y:Y0,name:Y0+(Y0===2026?' 올해':''),color:YC[2026],w:4,main:true,vals:rows.map(o=>o.v),dates:ds}]
+      .concat(others.map(k=>({y:k,name:String(k),color:col(k),w:2.6,hidden:!st.cmp.has(k),vals:ds.map(d=>price(c,shift(d,k))),dates:ds.map(d=>shift(d,k))})));
+    const markers=[],evl=[];
+    [Y0].concat(others.filter(k=>st.cmp.has(k))).forEach(k=>ds.forEach((d,i)=>{const t=shift(d,k),e=EV[ymd(t)],cc=k===Y0?YC[2026]:col(k);
+      if(e){markers.push({i,color:cc});evl.push('<li style="--c:'+cc+'"><span><b>'+t.getFullYear()+'</b> '+kdate(t)+'('+dw(t)+') '+e.join(', ')+'</span></li>')}}));
+    const leg='<div class="legend"><span class="yr now" style="--c:'+YC[2026]+'"><i></i>'+Y0+(Y0===2026?' 올해':'')+'</span>'+
+      others.map(k=>'<button class="yr add" type="button" data-yr="'+k+'" data-mode="cmp" aria-pressed="'+st.cmp.has(k)+'" style="--c:'+col(k)+'"><i></i>'+(st.cmp.has(k)?'':'+ ')+k+'</button>').join('')+
+      '</div>';
+    chart=pick+leg+lineChart({labels:ds.map(md),tips:ds.map(tipDate),series,markers,top:true,aria:cap,mainWord:Y0===2026?'올해':Y0+'년',why:(s,i)=>why(c,s.dates[i])});
+    extra=evl.length?'<ul class="evs">'+evl.join('')+'</ul>':'';
+    const mx=rows.reduce((a,b)=>b.v>a.v?b:a),mn=rows.reduce((a,b)=>b.v<a.v?b:a),f=avg(rows.slice(0,3).map(o=>o.v)),l=avg(rows.slice(-3).map(o=>o.v)),ch=pct(l,f);
+    bul=['가장 비싼 날: '+mdw(mx.d)+' '+won(mx.v),'가장 싼 날: '+mdw(mn.d)+' '+won(mn.v),
+      ch===0?'처음과 끝 무렵 값이 비슷해요.':'끝 무렵 값이 처음보다 '+Math.abs(ch)+'% '+(ch>0?'올랐어요.':'내렸어요.')];
+  }else if(p==='주간'){
+    const W=st.weeks,N=W*7,dates=[];for(let i=N-1;i>=0;i--)dates.push(addD(END,-i));
+    const at=(y,d)=>new Date(y,d.getMonth(),d.getDate());
+    const series=mkYears(y=>dates.map(d=>price(c,at(y,d))),y=>dates.map(d=>at(y,d)),'cmp');
+    cap='최근 '+W+'주 ('+md(dates[0])+' ~ '+md(dates[N-1])+') · '+U;
+    const wsel='<div class="tabs wsel">'+[1,2,3,4].map(k=>'<button class="tab" type="button" data-weeks="'+k+'" aria-pressed="'+(W===k)+'">최근 '+k+'주</button>').join('')+'</div>';
+    const em=eventMarks(dates,'cmp');
+    if(!series.some(s=>s.vals.some(v=>v!=null)))return{cap,chart:wsel+'<div class="nodata">이 '+W+'주에는 '+c.name+' 출하가 없어요.<br>[월] 단추를 눌러 1년 흐름을 보세요.</div>',bul:['출하 철: '+c.best]};
+    chart=wsel+legend('cmp')+lineChart({labels:dates.map(md),tips:dates.map(tipDate),series,markers:em.markers,top:true,aria:cap,mainWord:'올해',why:(s,i)=>why(c,s.dates[i])});
+    extra=em.list||'<p class="hint">고르신 해의 이 '+W+'주에는 시세에 영향을 주는 명절이 없었어요.</p>';
+    const ya=YEARS.map(y=>avg(series.find(s=>s.y===y).vals)),t=ya[4],l=ya[3];
+    if(t!=null){bul.push('올해 이 '+W+'주 평균: '+won(t));
+      if(l!=null){const d=pct(t,l);bul.push(d===0?'작년 같은 때와 비슷해요.':'작년 같은 때보다 '+Math.abs(d)+'% '+(d>0?'높아요.':'낮아요.'))}
+      const rank=ya.filter(v=>v!=null&&v>t).length+1;bul.push('5년 중 '+(rank===1?'올해가 가장 높아요.':rank+'번째로 높아요.'))}
+    YDESC.forEach(y=>{if(!shown(y,'cmp'))return;const s=series.find(z=>z.y===y);dates.forEach((d,i)=>{const k=ymd(at(y,d));FEST.forEach(F=>{if(ymd(F.d)===k){
+      const pre=avg(s.vals.slice(Math.max(0,i-7),Math.max(0,i-1))),all=avg(s.vals);
+      if(pre&&all){const g=pct(pre,all);if(g>0)bul.push(y+'년은 '+F.n+'('+md(d)+') 앞 일주일 값이 이 '+W+'주 평균보다 '+g+'% 높았어요.')}}})})});
+  }else if(p==='월'){
+    const ms=Array.from({length:12},(_,i)=>i);
+    const series=mkYears(y=>ms.map(m=>monthVal(c,y,m)),null,'all');
+    cap='월별 평균 · 지난 5년 (가로: 1~12월) · '+U;
+    chart=legend('all')+lineChart({labels:ms.map(m=>(m+1)+'월'),tips:ms.map(m=>(m+1)+'월'),series,top:false,aria:cap,mainWord:'올해',why:(s,i)=>c.mon[i]==null?'출하 없음':'아직 자료 없음'});
+    const a5=ms.map(m=>avg(YEARS.map(y=>monthVal(c,y,m)))),r=a5.map((v,i)=>[v,i]).filter(x=>x[0]!=null).sort((a,b)=>b[0]-a[0]);
+    bul=['값이 가장 좋은 달: '+(r[0][1]+1)+'월 (5년 평균 '+won(r[0][0])+')','값이 가장 낮은 달: '+(r[r.length-1][1]+1)+'월 (5년 평균 '+won(r[r.length-1][0])+')'];
+    const both=ms.filter(m=>monthVal(c,2026,m)!=null&&monthVal(c,2025,m)!=null);
+    if(both.length){const d=pct(avg(both.map(m=>monthVal(c,2026,m))),avg(both.map(m=>monthVal(c,2025,m))));bul.push('올해는 작년 같은 달보다 평균 '+Math.abs(d)+'% '+(d>=0?'높아요.':'낮아요.'))}
+    bul.push('수확·출하 맞추기 좋은 때: '+c.best,c.how);
+  }else{
+    const ya=YEARS.map(y=>avg(Array.from({length:12},(_,m)=>monthVal(c,y,m))));
+    cap='연도별 평균 · '+U+' (올해는 지금까지)';
+    chart=lineChart({labels:YEARS.map(String),tips:YEARS.map(y=>y+'년'),series:[{y:2026,name:'해마다 평균',color:YC[2026],w:4,main:true,vals:ya}],top:true,aria:cap,mainWord:'올해',why:()=>'자료 없음'});
+    const r=ya.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]),d=pct(ya[4],ya[0]);
+    bul=['5년 동안 '+Math.abs(d)+'% '+(d>=0?'올랐어요.':'내렸어요.'),'가장 높았던 해: '+YEARS[r[0][1]]+'년 ('+won(r[0][0])+')','가장 낮았던 해: '+YEARS[r[4][1]]+'년 ('+won(r[4][0])+')'];
+  }
+  return{cap,chart,bul,extra}}
+
+function home(){
+  let h='<p class="hello"><b>대한민국 최고의 농부 정연규님, 안녕하세요.</b>'+kdate(END)+' 아침 6시 시세입니다.</p><div class="crops">';
+  C.forEach(c=>{const r=marketDays(c,END,2,10);let pr='출하 철 아님';
+    if(r.length){const t=r[r.length-1].v,dlt=r.length>1?t-r[0].v:0;pr=(dlt>0?'<span class="up">▲</span> ':dlt<0?'<span class="dn">▼</span> ':'')+short(t)+'원'}
+    h+='<button class="crop" type="button" data-crop="'+c.id+'">'+ICON[c.id]+'<span class="nm">'+c.name+'</span><span class="pr">'+pr+'</span></button>'});
+  return h+'</div><p class="ex">예시 화면</p>'}
+function boxUI(c){const b=st.box[c.id];
+  let h='<button class="pbtn" type="button" id="boxToggle" aria-expanded="'+st.boxOpen+'">상자·등급 바꾸기 '+(st.boxOpen?'▲':'▼')+'</button>';
+  if(st.boxOpen)h+='<div class="bxwrap"><div class="bxl">상자 크기</div><div class="bxrow">'+c.sizes.map(kg=>'<button class="tab bx" type="button" data-kg="'+kg+'" aria-pressed="'+(b.kg===kg)+'">'+kgL(kg)+'</button>').join('')+'</div>'+
+    '<div class="bxl">등급</div><div class="bxrow">'+Object.keys(GR).map(g=>'<button class="tab bx" type="button" data-gr="'+g+'" aria-pressed="'+(b.gr===g)+'">'+g+'</button>').join('')+'</div></div>';
+  return h}
+function crop(c){
+  const r=marketDays(c,END,2,10),U=unit(c);let h='';
+  if(r.length){const t=r[r.length-1],dlt=r.length>1?t.v-r[0].v:0,isToday=ymd(t.d)===ymd(NOW());
+    const ch=dlt>0?'<span class="up">▲ 지난 경매보다 '+won(dlt)+' 올랐어요</span>':dlt<0?'<span class="dn">▼ 지난 경매보다 '+won(-dlt)+' 내렸어요</span>':'지난 경매와 같아요';
+    const lab=isToday?'오늘 시세':'마지막 경매 '+mdw(t.d)+(mClosed(NOW())?' · 오늘은 시장이 쉬어요':'');
+    h+='<div class="big"><span class="lab">'+lab+' · '+U+'</span><span class="num">'+won(t.v)+'</span><span>'+ch+'</span>'+boxUI(c)+'</div>'}
+  else h+='<div class="big"><span class="lab">'+U+'</span><span class="num" style="font-size:1.4em">지금은 출하 철이 아니에요</span><span>출하 철: '+c.best+'</span>'+boxUI(c)+'</div>';
+  const wa=weekdayAvgs(c),td=topDays(wa);
+  if(td.length){const dn=joinDays(td);
+    h+='<div><div class="say">지난 8주 동안 <span class="g">'+dn+'</span> 값이 높았어요.<br>그래서 이번 주도 <span class="g">'+dn+'</span>을 권해요.</div><div class="days">';
+    wa.forEach((v,i)=>{h+=c.wk[i]==null?'<div class="day off">'+DAYS[i]+'<br>쉼</div>':'<div class="day'+(td.includes(i)?' go':'')+'">'+DAYS[i]+'</div>'});
+    h+='</div><div class="send"><span class="base">새벽 경매 기준입니다.</span>'+td.slice().sort((a,b)=>a-b).map(i=>'<span>'+DAYS[i]+'요일 새벽 경매 <span class="g">→ '+DAYS[(i+6)%7]+'요일에 보내세요</span></span>').join('')+'</div></div>'}
+  h+='<div class="tabs">'+['날짜','주간','월','연도'].map(p=>'<button class="tab" type="button" data-period="'+p+'" aria-pressed="'+(st.period===p)+'">'+p+'</button>').join('')+'</div>';
+  const v=view(c);
+  h+='<div class="chart"><div class="cap">'+v.cap+'</div>'+v.chart+(v.extra||'')+'</div>';
+  h+='<div class="tip"><b>그래프 읽기</b><ul>'+v.bul.map(b=>'<li>'+b+'</li>').join('')+'</ul></div><p class="src">'+c.src+'<br>시안의 숫자는 예시입니다.</p>';
+  return h}
+function render(){
+  END=dataEnd();for(const k in CH)delete CH[k];
+  const sc=document.getElementById('screen');sc.style.setProperty('--p-fs',st.fs);
+  document.getElementById('appName').textContent=st.view==='home'?'가락시장 시세':C.find(c=>c.id===st.crop).name;
+  document.getElementById('backBtn').hidden=st.view==='home';
+  document.getElementById('fsBtn').textContent=st.fs==='16px'?'글씨 크게':st.fs==='18px'?'글씨 더 크게':'글씨 보통으로';
+  const sb=document.getElementById('stale');
+  if(st.stall){const isY=ymd(END)===ymd(addD(NOW(),-1));
+    if(st.stall>=3){sb.className='stale r';sb.textContent=kdate(END)+' 자료입니다. 자녀분께 알려 주세요.'}
+    else{sb.className='stale y';sb.textContent=(isY?'어제('+kdate(END)+')':kdate(END))+' 자료입니다. 오늘 자료는 아직 안 들어왔어요.'}
+    sb.hidden=false}else sb.hidden=true;
+  document.querySelectorAll('[data-group="fs"] .opt').forEach(o=>o.setAttribute('aria-pressed',o.dataset.v===st.fs));
+  document.getElementById('pbody').innerHTML=st.view==='home'?home():crop(C.find(c=>c.id===st.crop))}
+const pbody=document.getElementById('pbody');
+function keep(){const top=pbody.scrollTop;render();pbody.scrollTop=top}
+
+/* 왼쪽 시안 조작 단추 */
+document.querySelectorAll('.opts').forEach(grp=>grp.addEventListener('click',e=>{
+  const btn=e.target.closest('.opt');if(!btn)return;grp.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===btn));
+  const g=grp.dataset.group;
+  if(g==='demo'){st.demo=+btn.dataset.v;st.from=st.to=st.quick=null}
+  else if(g==='stall'){st.stall=+btn.dataset.v;st.from=st.to=st.quick=null}
+  else if(g==='fs'){st.fs=btn.dataset.v;LS.set('fs',st.fs)}
+  keep()}));
+
+/* 휴대폰 안 단추 */
+pbody.addEventListener('click',e=>{
+  const tc=e.target.closest('.tclose');if(tc){hideTip(tc.closest('.lc').dataset.ch);return}
+  if(!e.target.closest('.lc'))for(const k in CH)if(CH[k].cur!=null)hideTip(k);
+  const cb=e.target.closest('.crop');if(cb){st.view='crop';st.crop=cb.dataset.crop;st.boxOpen=false;render();pbody.scrollTop=0;return}
+  if(e.target.closest('#boxToggle')){st.boxOpen=!st.boxOpen;keep();return}
+  const bx=e.target.closest('.bx');if(bx){const b=st.box[st.crop];if(bx.dataset.kg)b.kg=+bx.dataset.kg;if(bx.dataset.gr)b.gr=bx.dataset.gr;LS.set('box.'+st.crop,JSON.stringify(b));keep();return}
+  const qb=e.target.closest('.qbtn');if(qb){st.quick=qb.dataset.q;const r=quickRange(st.quick);st.from=r.f;st.to=r.t;keep();return}
+  if(e.target.closest('#rangeReset')){st.from=st.to=st.quick=null;keep();return}
+  const tb=e.target.closest('.tab');if(tb){if(tb.dataset.weeks)st.weeks=+tb.dataset.weeks;else if(tb.dataset.period)st.period=tb.dataset.period;keep();return}
+  const yb=e.target.closest('button.yr');if(yb){const y=+yb.dataset.yr,set=yb.dataset.mode==='cmp'?st.cmp:st.hide;set.has(y)?set.delete(y):set.add(y);keep()}});
+pbody.addEventListener('change',e=>{
+  if(e.target.id!=='dFrom'&&e.target.id!=='dTo')return;if(!e.target.value)return;const d=new Date(e.target.value+'T00:00:00');if(isNaN(d))return;
+  const r=getRange(C.find(c=>c.id===st.crop));st.from=st.from||r.from;st.to=st.to||r.to;
+  if(e.target.id==='dFrom')st.from=d;else st.to=d;st.quick=null;keep()});
+
+/* 그래프 누르기·문지르기 */
+let drag=null;
+pbody.addEventListener('pointerdown',e=>{const svg=e.target.closest('.lc svg');if(!svg)return;const k=svg.parentNode.dataset.ch,c=CH[k];if(!c)return;
+  const i=idxFrom(k,e);if(c.cur===i){hideTip(k);drag=null;return}
+  for(const o in CH)if(o!==k&&CH[o].cur!=null)hideTip(o);
+  showTip(k,i);drag=k;try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+pbody.addEventListener('pointermove',e=>{if(!drag||!CH[drag])return;const i=idxFrom(drag,e);if(CH[drag].cur!==i)showTip(drag,i)});
+['pointerup','pointercancel'].forEach(t=>pbody.addEventListener(t,()=>{drag=null}));
+
+document.getElementById('backBtn').addEventListener('click',()=>{st.view='home';render()});
+document.getElementById('fsBtn').addEventListener('click',()=>{st.fs=FS[(FS.indexOf(st.fs)+1)%3];LS.set('fs',st.fs);keep()});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(keep,200)});
+render();
+})();
+</script>

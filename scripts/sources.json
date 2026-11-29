@@ -1,0 +1,41 @@
+{
+  "_설명": "실제 시세를 받아 올 곳. KAMIS 코드는 KAMIS 공식 코드표(농축수산물 품목 및 등급 코드표)에서 확인한 값입니다. 가락시장(aT 정산정보) 쪽 응답 필드 이름은 인증키를 받은 뒤 --probe로 실제 응답을 보고 채운 다음 verified를 true로 바꿉니다.",
+  "kamis": {
+    "url": "http://www.kamis.or.kr/service/price/xml.do",
+    "country": "1101",
+    "rank_to_grade": { "04": "상", "05": "중" },
+    "crops": {
+      "rice": { "productclscode": "02", "itemcategorycode": "100", "itemcode": "111", "kindcode": "01", "ranks": ["04"], "_메모": "쌀 20kg 도매(상품). p_convert_kg_yn=Y 로 1kg 가격을 받음" },
+      "gg":   { "productclscode": "01", "itemcategorycode": "200", "itemcode": "248", "kindcode": "00", "ranks": ["04"], "_메모": "고춧가루 국산 1kg. KAMIS에는 소매 가격만 있음(도매 없음)" }
+    }
+  },
+  "garak": {
+    "_메모": "한국농수산식품유통공사_전국 공영도매시장 정산정보 (공공데이터포털 15141809). 가락시장 도매시장코드 110001. 과거 날짜 조회 가능.",
+    "verified": false,
+    "url": "https://apis.data.go.kr/B552845/katSale",
+    "market_code": "110001",
+    "rows_per_page": 1000,
+    "fields": {
+      "_메모": "아래 값은 --probe 결과를 보고 실제 필드 이름으로 바꿔야 합니다.",
+      "item_name": ["gds_sclsf_nm", "gds_mclsf_nm"],
+      "grade": "grd_nm",
+      "avg_price": "avg_prc",
+      "total_price": "tot_prc",
+      "quantity": "trd_qty",
+      "unit_kg": "unit_qty",
+      "unit_name": "unit_nm"
+    },
+    "crops": {
+      "dd":  { "match": ["땅두릅"], "_메모": "'두릅'(나무두릅)과 구분할 것" },
+      "asp": { "match": ["아스파라거스"] },
+      "gc":  { "match": ["건고추"] }
+    },
+    "grade_map": { "특": "특", "상": "상", "중": "중", "보통": "중", "하": "중" },
+    "min_quantity": 3,
+    "outlier_ratio": 0.6
+  },
+  "holidays": {
+    "_메모": "한국천문연구원 특일 정보(공공데이터포털). 같은 공공데이터포털 인증키로 따로 활용신청 필요.",
+    "url": "https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo"
+  }
+}
