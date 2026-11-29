@@ -73,7 +73,8 @@ def probe(date: str, key: str) -> dict:
             nm = " / ".join(str(r.get(k, "")) for k in ("gds_lclsf_nm", "gds_mclsf_nm", "gds_sclsf_nm"))
             if any(w in nm for w in WORDS):
                 names[nm] = names.get(nm, 0) + 1
-                if sum(1 for h in hits if h["_nm"] == nm) < 6:
+                full = ("땅두릅" in nm) or ("아스파라거스" in nm)  # 우리 작물은 모든 행을 남김
+                if full or sum(1 for h in hits if h["_nm"] == nm) < 6:
                     hits.append({"_nm": nm, **r})
         if len(got) < 1000:
             break
