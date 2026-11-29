@@ -15,11 +15,13 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as cf
 import datetime as dt
 import json
 import os
 import statistics
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -29,6 +31,8 @@ from common import DATA, LUNAR_FEASTS, ROOT, build_holidays, load_config, parse,
 SOURCES = json.loads((ROOT / "scripts" / "sources.json").read_text(encoding="utf-8"))
 STATE = DATA / "_state.json"
 calls = 0
+_lock = threading.Lock()
+T0 = time.monotonic()
 
 
 def log(*a) -> None:
@@ -42,9 +46,10 @@ def http_json(url: str, params: dict, tries: int = 3):
     last = None
     for i in range(tries):
         try:
-            calls += 1
+            with _lock:
+                calls += 1
             req = urllib.request.Request(full, headers={"User-Agent": "garak-price-app/1.0"})
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 raw = r.read().decode("utf-8", errors="replace")
             return json.loads(raw)
         except Exception as e:  # 네트워크 오류·일시 장애는 잠시 쉬었다 다시
@@ -254,11 +259,24 @@ def update_holidays(key: str | None, upto: int) -> None:
     write_json(DATA / "holidays.json", build_holidays(feasts, range(2022, upto + 1)))
 
 
+def write_meta(cfg: dict, status: dict, today: dt.date) -> None:
+    ends = [r["d"] for c in cfg["crops"] for r in read_crop(c["id"])[-1:]]
+    all_real = all(status.get(c["id"]) == "real" for c in cfg["crops"])
+    write_json(DATA / "meta.json", {
+        "sample": not all_real,
+        "crop_status": {c["id"]: status.get(c["id"], "sample") for c in cfg["crops"]},
+        "fetched_at": today.isoformat(),
+        "data_end": max([e for e in ends if e <= today.isoformat()] or [today.isoformat()]),
+    })
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backfill", help="이 날짜부터 받기 (예: 2022-01-01)")
     ap.add_argument("--probe-garak", help="가락시장 응답 모양 확인할 날짜")
     ap.add_argument("--max-calls", type=int, default=3000, help="한 번 실행에 보낼 최대 요청 수 (일일 한도 보호)")
+    ap.add_argument("--max-minutes", type=float, default=70, help="이 시간이 지나면 저장하고 멈춤 (GitHub 제한 90분 안에서)")
+    ap.add_argument("--workers", type=int, default=4, help="동시에 보낼 요청 수")
     a = ap.parse_args()
 
     dkey, kkey, kid = os.environ.get("DATA_GO_KR_KEY"), os.environ.get("KAMIS_KEY"), os.environ.get("KAMIS_ID")
@@ -273,8 +291,11 @@ def main() -> int:
         return 0
 
     today = today_kst()
-    start = parse(a.backfill) if a.backfill else today - dt.timedelta(days=14)
     state = load_state()
+    if a.backfill:
+        state["backfill_from"] = a.backfill
+    # 지난 시세를 다 받기 전에는 매일 실행도 처음 날짜부터 (이미 받은 날은 건너뜀)
+    start = min(today - dt.timedelta(days=14), parse(state["backfill_from"])) if state.get("backfill_from") else today - dt.timedelta(days=14)
     status = state.setdefault("crop_status", {})
     cfg = load_config()
     hol = build_holidays(LUNAR_FEASTS, range(2022, today.year + 1))
@@ -293,38 +314,63 @@ def main() -> int:
             log("가락시장 연결 설정이 아직 확인되지 않아 건너뜁니다. --probe-garak 으로 필드 이름을 맞춘 뒤 verified를 true로 바꾸세요.")
         else:
             done = set(state.setdefault("garak_done", []))
-            new: dict[str, dict[str, dict]] = {}
             recent = {(today - dt.timedelta(days=i)).isoformat() for i in range(15)}
-            for d in date_range(start, today):
-                k = d.isoformat()
-                if d.weekday() == 5 or k in closed or (k in done and k not in recent):
-                    continue
-                if calls + len(SOURCES["garak"]["crops"]) > a.max_calls:
-                    log(f"요청 한도({a.max_calls})에 닿아 여기서 멈춥니다. 다음 실행 때 {k}부터 이어 받습니다.")
-                    break
-                try:
-                    for crop_id, crop in SOURCES["garak"]["crops"].items():
-                        rec = garak_day(crop, garak_rows(d, dkey, crop))
-                        if rec:
+            todo = [d for d in date_range(start, today)
+                    if d.weekday() != 5 and d.isoformat() not in closed and (d.isoformat() not in done or d.isoformat() in recent)]
+            crops = SOURCES["garak"]["crops"]
+            log(f"가락시장: 받을 날 {len(todo)}일")
+
+            def one_day(d: dt.date):
+                out = {}
+                for crop_id, crop in crops.items():
+                    rec = garak_day(crop, garak_rows(d, dkey, crop))
+                    if rec:
+                        out[crop_id] = rec
+                return d.isoformat(), out
+
+            finished = True
+            CHUNK = 40  # 40일마다 저장 → 중간에 멈춰도 받은 만큼은 남음
+            with cf.ThreadPoolExecutor(max_workers=a.workers) as pool:
+                for i in range(0, len(todo), CHUNK):
+                    part = todo[i:i + CHUNK]
+                    if calls + len(part) * len(crops) > a.max_calls:
+                        log(f"요청 한도({a.max_calls})에 닿아 멈춥니다. 다음 실행 때 {part[0]}부터 이어 받습니다.")
+                        finished = False
+                        break
+                    if time.monotonic() - T0 > a.max_minutes * 60:
+                        log(f"실행 시간 {a.max_minutes}분이 지나 멈춥니다. 다음 실행 때 {part[0]}부터 이어 받습니다.")
+                        finished = False
+                        break
+                    new: dict[str, dict[str, dict]] = {}
+                    failed = False
+                    for fut in [pool.submit(one_day, d) for d in part]:
+                        try:
+                            k, out = fut.result()
+                        except Exception as e:
+                            problems.append(f"가락시장: {e}")
+                            failed = True
+                            continue
+                        for crop_id, rec in out.items():
                             new.setdefault(crop_id, {})[k] = rec
-                    done.add(k)
-                except Exception as e:
-                    problems.append(f"가락시장 {k}: {e}")
-                    break
-            for crop_id in SOURCES["garak"]["crops"]:
-                if crop_id in new or status.get(crop_id) == "real":
-                    merge(crop_id, new.get(crop_id, {}), status)
-            state["garak_done"] = sorted(done)
+                        done.add(k)
+                    for crop_id in crops:
+                        if crop_id in new:
+                            merge(crop_id, new[crop_id], status)
+                    state["garak_done"] = sorted(done)
+                    write_json(STATE, state)
+                    write_meta(cfg, status, today)
+                    mins = (time.monotonic() - T0) / 60
+                    log(f"  {part[-1]}까지 저장 · 요청 {calls}번 · {mins:.1f}분")
+                    if failed:
+                        log("  요청이 실패해서 여기서 멈춥니다. 다음 실행 때 이어 받습니다.")
+                        finished = False
+                        break
+
+            if finished and not any(k for k in problems if k.startswith("가락시장")):
+                state.pop("backfill_from", None)  # 지난 시세를 모두 받음
 
     update_holidays(dkey, today.year + 1)
-    ends = [r["d"] for c in cfg["crops"] for r in read_crop(c["id"])[-1:]]
-    all_real = all(status.get(c["id"]) == "real" for c in cfg["crops"])
-    write_json(DATA / "meta.json", {
-        "sample": not all_real,
-        "crop_status": {c["id"]: status.get(c["id"], "sample") for c in cfg["crops"]},
-        "fetched_at": today.isoformat(),
-        "data_end": max([e for e in ends if e <= today.isoformat()] or [today.isoformat()]),
-    })
+    write_meta(cfg, status, today)
     write_json(STATE, state)
     log(f"요청 {calls}번 · 상태: {status}")
     if problems:
