@@ -108,7 +108,7 @@ def merge(crop_id: str, new: dict[str, dict], status: dict) -> int:
     return len(new)
 
 
-# ── KAMIS (쌀, 고춧가루) ──────────────────────────────────────────
+# ── KAMIS (쌀, 고춧가루, 건고추) ──────────────────────────────────────────
 def kamis_crop(crop_id: str, code: dict, start: dt.date, end: dt.date, key: str, uid: str) -> dict[str, dict]:
     cfg = SOURCES["kamis"]
     out: dict[str, dict] = {}
@@ -146,15 +146,20 @@ def kamis_crop(crop_id: str, code: dict, start: dt.date, end: dt.date, key: str,
     return out
 
 
-# ── 가락시장 (땅두릅, 아스파라거스, 건고추) ─────────────────────────
-def garak_rows(date: dt.date, key: str) -> list[dict]:
+# ── 가락시장 (땅두릅, 아스파라거스) ────────────────────────────────
+def garak_rows(date: dt.date, key: str, crop: dict) -> list[dict]:
+    """하루치 가락시장 행 중 한 작물(대·중분류 코드)만 받습니다. 하루 작물당 요청 1번."""
     cfg = SOURCES["garak"]
     rows, page = [], 1
     while True:
         obj = http_json(cfg["url"], {
             "serviceKey": key, "pageNo": page, "numOfRows": cfg["rows_per_page"], "returnType": "json",
             "cond[trd_clcln_ymd::EQ]": date.isoformat(), "cond[whsl_mrkt_cd::EQ]": cfg["market_code"],
+            "cond[gds_lclsf_cd::EQ]": crop["lclsf"], "cond[gds_mclsf_cd::EQ]": crop["mclsf"],
         })
+        head = (obj.get("response") or {}).get("header") or {}
+        if str(head.get("resultCode", "0")) not in ("0", "00"):
+            raise RuntimeError(f"가락시장 응답 오류: {head}")
         got = _largest_list(obj)
         rows.extend(got)
         if len(got) < cfg["rows_per_page"]:
@@ -180,56 +185,54 @@ def _largest_list(obj) -> list[dict]:
     return best
 
 
-def garak_day(rows: list[dict]) -> dict[str, dict]:
-    """하루치 행을 작물별로 모아 kg당 가격(등급별, 거래량 가중)과 거래량을 냅니다. 너무 적은 거래·튀는 값은 뺍니다."""
+def garak_day(crop: dict, rows: list[dict]) -> dict | None:
+    """한 작물의 하루치 행 → 등급별 kg당 가격(거래량 가중)과 총 거래량(kg).
+    한 행은 법인·등급·산지별 묶음이고, kg당 가격 = 총 금액 / 총 kg 입니다. 적은 거래·튀는 값은 뺍니다."""
     cfg, f = SOURCES["garak"], SOURCES["garak"]["fields"]
-    res: dict[str, dict] = {}
-    for crop_id, c in cfg["crops"].items():
-        items = []
-        for r in rows:
-            name = " ".join(str(r.get(k, "")) for k in f["item_name"])
-            if not any(m in name for m in c["match"]):
-                continue
-            if crop_id == "dd" and "땅두릅" not in name:
-                continue
-            unit = num(r.get(f["unit_kg"]))
-            uname = str(r.get(f["unit_name"], "kg")).lower()
-            if unit and uname.startswith("g") and not uname.startswith("kg"):
-                unit = unit / 1000
-            qty = num(r.get(f["quantity"])) or 0
-            price = num(r.get(f["avg_price"]))
-            if (price is None or price <= 0) and qty and num(r.get(f["total_price"])):
-                price = num(r.get(f["total_price"])) / qty
-            if not unit or unit <= 0 or not price or price <= 0 or qty < cfg["min_quantity"]:
-                continue
-            g = cfg["grade_map"].get(str(r.get(f["grade"], "")).strip(), None)
-            if not g:
-                continue
-            items.append((g, price / unit, qty * unit))
-        if not items:
+    items = []
+    for r in rows:
+        name = str(r.get(f["item"], ""))
+        if crop.get("sclsf_names") and name not in crop["sclsf_names"]:
             continue
-        p, vol = {}, 0.0
-        for g in {i[0] for i in items}:
-            gs = [i for i in items if i[0] == g]
-            med = statistics.median(i[1] for i in gs)
-            keep = [i for i in gs if abs(i[1] - med) <= med * cfg["outlier_ratio"]]
-            w = sum(i[2] for i in keep)
-            if w:
-                p[g] = round(sum(i[1] * i[2] for i in keep) / w, 1)
-                vol += w
-        if p:
-            res[crop_id] = {"p": p, "v": round(vol)}
-    return res
+        if any(x in name or x in str(r.get("plor_nm", "")) for x in crop.get("exclude", [])):
+            continue
+        uname = str(r.get(f["unit_name"], "")).strip().lower()
+        if uname not in ("kg", "g"):
+            continue  # 개·단 같은 단위는 kg로 바꿀 수 없어서 뺌
+        kg = num(r.get(f["total_kg"])) or 0
+        if uname == "g":
+            kg /= 1000
+        total = num(r.get(f["total_price"]))
+        if total and kg:
+            price = total / kg
+        else:
+            unit = num(r.get(f["unit_qty"])) or 0
+            unit = unit / 1000 if uname == "g" else unit
+            avg = num(r.get(f["avg_price"]))
+            price = avg / unit if avg and unit else None
+        if not price or price <= 0 or kg < cfg["min_kg"]:
+            continue
+        g = cfg["grade_map"].get(str(r.get(f["grade"], "")).strip())
+        if g:
+            items.append((g, price, kg))
+    if not items:
+        return None
+    p, vol = {}, 0.0
+    for g in {i[0] for i in items}:
+        gs = [i for i in items if i[0] == g]
+        med = statistics.median(i[1] for i in gs)
+        keep = [i for i in gs if abs(i[1] - med) <= med * cfg["outlier_ratio"]]
+        w = sum(i[2] for i in keep)
+        if w:
+            p[g] = round(sum(i[1] * i[2] for i in keep) / w, 1)
+            vol += w
+    return {"p": p, "v": round(vol)} if p else None
 
 
 def probe_garak(date: dt.date, key: str) -> None:
-    rows = garak_rows(date, key)
-    log(f"{date} 가락시장 행 수: {len(rows)}")
-    if rows:
-        log("필드 이름:", sorted(rows[0].keys()))
-        hits = [r for r in rows if any(m in json.dumps(r, ensure_ascii=False) for c in SOURCES["garak"]["crops"].values() for m in c["match"])]
-        for r in (hits or rows)[:8]:
-            log(json.dumps(r, ensure_ascii=False))
+    for crop_id, crop in SOURCES["garak"]["crops"].items():
+        rows = garak_rows(date, key, crop)
+        log(f"{date} {crop_id}: 행 {len(rows)} → {garak_day(crop, rows)}")
 
 
 # ── 명절 (2027년부터는 특일 정보에서) ──────────────────────────────
@@ -255,7 +258,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backfill", help="이 날짜부터 받기 (예: 2022-01-01)")
     ap.add_argument("--probe-garak", help="가락시장 응답 모양 확인할 날짜")
-    ap.add_argument("--max-calls", type=int, default=900, help="한 번 실행에 보낼 최대 요청 수 (일일 한도 보호)")
+    ap.add_argument("--max-calls", type=int, default=3000, help="한 번 실행에 보낼 최대 요청 수 (일일 한도 보호)")
     a = ap.parse_args()
 
     dkey, kkey, kid = os.environ.get("DATA_GO_KR_KEY"), os.environ.get("KAMIS_KEY"), os.environ.get("KAMIS_ID")
@@ -296,12 +299,14 @@ def main() -> int:
                 k = d.isoformat()
                 if d.weekday() == 5 or k in closed or (k in done and k not in recent):
                     continue
-                if calls >= a.max_calls:
+                if calls + len(SOURCES["garak"]["crops"]) > a.max_calls:
                     log(f"요청 한도({a.max_calls})에 닿아 여기서 멈춥니다. 다음 실행 때 {k}부터 이어 받습니다.")
                     break
                 try:
-                    for crop_id, rec in garak_day(garak_rows(d, dkey)).items():
-                        new.setdefault(crop_id, {})[k] = rec
+                    for crop_id, crop in SOURCES["garak"]["crops"].items():
+                        rec = garak_day(crop, garak_rows(d, dkey, crop))
+                        if rec:
+                            new.setdefault(crop_id, {})[k] = rec
                     done.add(k)
                 except Exception as e:
                     problems.append(f"가락시장 {k}: {e}")

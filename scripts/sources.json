@@ -27,55 +27,62 @@
           "04"
         ],
         "_메모": "고춧가루 국산 1kg. KAMIS에는 소매 가격만 있음(도매 없음)"
+      },
+      "gc": {
+        "productclscode": "02",
+        "itemcategorycode": "200",
+        "itemcode": "241",
+        "kindcode": "00",
+        "ranks": [
+          "04",
+          "05"
+        ],
+        "_메모": "건고추 화건 도매(상품·중품). 가락시장 경매에는 건고추가 나오지 않아 KAMIS 사용 (2026-11 확인)"
       }
     }
   },
   "garak": {
-    "_메모": "한국농수산식품유통공사_전국 공영도매시장 정산정보 (공공데이터포털 15141809). 가락시장 도매시장코드 110001. 과거 날짜 조회 가능.",
-    "verified": false,
+    "_메모": "한국농수산식품유통공사_전국 공영도매시장 정산정보 (공공데이터포털 15141809). 가락시장 110001. 2026-11-29 실제 응답으로 확인: 한 행 = 법인·품목·등급·산지별 묶음, unit_qty=상자 하나 kg, unit_tot_qty=총 kg, totprc=총 금액. kg당 가격 = totprc / unit_tot_qty.",
+    "verified": true,
     "url": "https://apis.data.go.kr/B552845/katSale/trades",
     "market_code": "110001",
-    "rows_per_page": 1000,
     "fields": {
-      "_메모": "공공데이터포털 명세(swagger)에서 확인한 이름. quantity·avg_price의 단위 뜻(상자당/단위당)은 실제 응답으로 확인 필요.",
-      "item_name": [
-        "gds_mclsf_nm",
-        "gds_sclsf_nm"
-      ],
+      "category": "gds_mclsf_nm",
+      "item": "gds_sclsf_nm",
       "grade": "grd_nm",
-      "avg_price": "avgprc",
       "total_price": "totprc",
-      "quantity": "unit_tot_qty",
-      "unit_kg": "unit_qty",
+      "total_kg": "unit_tot_qty",
+      "avg_price": "avgprc",
+      "unit_qty": "unit_qty",
       "unit_name": "unit_nm"
     },
     "crops": {
       "dd": {
-        "match": [
+        "lclsf": "14",
+        "mclsf": "03",
+        "sclsf_names": [
           "땅두릅"
         ],
-        "_메모": "'두릅'(나무두릅)과 구분할 것"
+        "_메모": "산채류/두릅/땅두릅. 참두릅·개두릅·두릅(일반)은 뺌"
       },
       "asp": {
-        "match": [
-          "아스파라거스"
-        ]
-      },
-      "gc": {
-        "match": [
-          "건고추"
-        ]
+        "lclsf": "13",
+        "mclsf": "15",
+        "exclude": [
+          "수입"
+        ],
+        "_메모": "양채류/아스파라거스. '아스파라거스(수입)'은 뺌"
       }
     },
     "grade_map": {
       "특": "특",
       "상": "상",
       "중": "중",
-      "보통": "중",
-      "하": "중"
+      "보통": "중"
     },
-    "min_quantity": 3,
-    "outlier_ratio": 0.6
+    "outlier_ratio": 0.6,
+    "min_kg": 3,
+    "rows_per_page": 1000
   },
   "holidays": {
     "_메모": "한국천문연구원 특일 정보(공공데이터포털). 같은 공공데이터포털 인증키로 따로 활용신청 필요.",

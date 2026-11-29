@@ -25,8 +25,9 @@ py -m http.server 8765 --directory docs
 
 ## 자료 출처
 
-- 땅두릅·아스파라거스·건고추: 한국농수산식품유통공사 전국 공영도매시장 정산정보, 가락시장(110001). `sources.json`의 `garak.verified`가 `false`인 동안은 건너뜁니다. 인증키를 받으면 `py scripts/fetch_prices.py --probe-garak YYYY-MM-DD`로 실제 필드 이름을 확인해 `garak.fields`를 맞춘 뒤 `verified: true`로 바꿉니다.
-- 쌀(100/111/01, 도매 상품)·고춧가루(200/248/00, 소매 상품): KAMIS `periodProductList`. 코드는 KAMIS 공식 코드표에서 확인했습니다.
+- 땅두릅·아스파라거스: 한국농수산식품유통공사 전국 공영도매시장 정산정보(`B552845/katSale/trades`), 가락시장(110001). 2026-11-29 실제 응답으로 확인했습니다. 한 행은 법인·등급·산지별 묶음이고, kg당 가격은 `totprc / unit_tot_qty`(총 금액 / 총 kg)로 냅니다. 땅두릅은 소분류 '땅두릅'만, 아스파라거스는 '수입'을 뺍니다. 작물당 하루 요청 1번입니다.
+- 건고추(200/241/00 화건, 도매 상품·중품)·쌀(100/111/01, 도매 상품)·고춧가루(200/248/00, 소매 상품): KAMIS `periodProductList`. 건고추는 가락시장 경매에 나오지 않아 KAMIS를 씁니다.
+- 응답 모양을 다시 볼 때: GitHub Actions의 **가락시장 응답 확인**을 실행하면 `scripts/probe/garak_probe.json`에 결과(인증키 제외)가 저장됩니다.
 - 명절: 2026년까지 `scripts/common.py`의 표. 이후는 한국천문연구원 특일 정보에서 받습니다.
 
 ## 앱을 고친 뒤
