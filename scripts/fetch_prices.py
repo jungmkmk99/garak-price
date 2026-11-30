@@ -151,6 +151,33 @@ def kamis_crop(crop_id: str, code: dict, start: dt.date, end: dt.date, key: str,
     return out
 
 
+def kamis_day(d: dt.date, key: str, uid: str) -> dict[str, dict]:
+    """지난 날짜 하루치 (dailyPriceByCategoryList). 기간 조회는 최근 1년만 주므로 그 앞은 이것으로 받습니다.
+    부류(쌀=도매 식량, 건고추=도매 특용, 고춧가루=소매 특용)마다 요청 1번. dpr1이 그날 1kg 가격입니다."""
+    cfg = SOURCES["kamis"]
+    crops = cfg["crops"]
+    out: dict[str, dict] = {}
+    for cls, cat in sorted({(c["productclscode"], c["itemcategorycode"]) for c in crops.values()}):
+        obj = http_json(cfg["url"], {
+            "action": "dailyPriceByCategoryList", "p_product_cls_code": cls, "p_item_category_code": cat,
+            "p_country_code": cfg["country"], "p_regday": d.isoformat(), "p_convert_kg_yn": "Y",
+            "p_cert_key": key, "p_cert_id": uid, "p_returntype": "json",
+        }, tries=4)
+        for r in find_rows(obj, ("item_code", "dpr1")):
+            if f"({d.month:02d}/{d.day:02d})" not in str(r.get("day1", "")):
+                continue  # 그날 값이 아니면 버림
+            for crop_id, c in crops.items():
+                if (c["productclscode"], c["itemcategorycode"]) != (cls, cat):
+                    continue
+                if str(r.get("item_code")) != c["itemcode"] or str(r.get("kind_code")) != c["kindcode"]:
+                    continue
+                rank = str(r.get("rank_code"))
+                p = num(r.get("dpr1"))
+                if rank in c["ranks"] and p and p > 0:
+                    out.setdefault(crop_id, {"p": {}, "v": 1})["p"][cfg["rank_to_grade"].get(rank, "상")] = round(p, 1)
+    return out
+
+
 # ── 가락시장 (땅두릅, 아스파라거스) ────────────────────────────────
 def garak_rows(date: dt.date, key: str, crop: dict) -> list[dict]:
     """하루치 가락시장 행 중 한 작물(대·중분류 코드)만 받습니다. 하루 작물당 요청 1번."""
@@ -270,6 +297,66 @@ def write_meta(cfg: dict, status: dict, today: dt.date) -> None:
     })
 
 
+KAMIS_HIST_FROM = "2022-01-01"
+
+
+def kamis_history(state, status, cfg, closed, today, key, uid, a, problems) -> None:
+    """KAMIS 지난 시세(2022년~기간 조회가 주는 첫날 전날)를 하루씩 받습니다. 여러 번 나눠 실행돼도 이어서 받고,
+    다 받으면 kamis_hist_finished를 남겨 다시 하지 않습니다."""
+    ids = list(SOURCES["kamis"]["crops"])
+    if "kamis_hist_to" not in state:
+        firsts = [read_crop(c)[0]["d"] for c in ids if status.get(c) == "real" and read_crop(c)]
+        if len(firsts) < len(ids):
+            return  # 최근 1년치를 먼저 받은 뒤에
+        state["kamis_hist_to"] = (parse(min(firsts)) - dt.timedelta(days=1)).isoformat()
+    done = set(state.setdefault("kamis_done", []))
+    todo = [d for d in date_range(parse(KAMIS_HIST_FROM), parse(state["kamis_hist_to"]))
+            if d.weekday() < 5 and d.isoformat() not in closed and d.isoformat() not in done]
+    log(f"KAMIS 지난 시세: 받을 날 {len(todo)}일")
+    n_cls = len({(c["productclscode"], c["itemcategorycode"]) for c in SOURCES["kamis"]["crops"].values()})
+    CHUNK = 40
+    with cf.ThreadPoolExecutor(max_workers=3) as pool:
+        for i in range(0, len(todo), CHUNK):
+            part = todo[i:i + CHUNK]
+            if calls + len(part) * n_cls > a.max_calls or time.monotonic() - T0 > a.max_minutes * 60:
+                log(f"  요청 한도나 실행 시간에 닿아 멈춥니다. 다음 실행 때 {part[0]}부터 이어 받습니다.")
+                return
+            new: dict[str, dict[str, dict]] = {}
+            fails = state.setdefault("kamis_fail", {})
+            n_failed = 0
+            for d, fut in [(d, pool.submit(kamis_day, d, key, uid)) for d in part]:
+                k = d.isoformat()
+                try:
+                    out = fut.result()
+                except Exception as e:  # KAMIS가 가끔 연결을 끊음 → 다음 실행 때 다시. 세 번 실패한 날은 건너뜀
+                    n_failed += 1
+                    fails[k] = fails.get(k, 0) + 1
+                    if fails[k] >= 3:
+                        done.add(k)
+                    log(f"  {k} 받지 못함 ({fails[k]}번째): {e}")
+                    continue
+                for crop_id, rec in out.items():
+                    new.setdefault(crop_id, {})[k] = rec
+                done.add(k)
+                fails.pop(k, None)
+            for crop_id, recs in new.items():
+                merge(crop_id, recs, status)
+            state["kamis_done"] = sorted(done)
+            write_json(STATE, state)
+            write_meta(cfg, status, today)
+            log(f"  KAMIS {part[-1]}까지 저장 · 요청 {calls}번 · {(time.monotonic() - T0) / 60:.1f}분")
+            if n_failed > len(part) // 2:
+                problems.append(f"KAMIS 지난 시세: {part[0]}~{part[-1]} 중 {n_failed}일 받지 못함")
+                log("  실패가 많아 여기서 멈춥니다. 다음 실행 때 이어 받습니다.")
+                return
+    if any(d.isoformat() not in done for d in todo):
+        return  # 실패해서 다음에 다시 받을 날이 남음
+    state["kamis_hist_finished"] = True
+    state.pop("kamis_done", None)
+    state.pop("kamis_fail", None)
+    log("KAMIS 지난 시세를 모두 받았습니다.")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backfill", help="이 날짜부터 받기 (예: 2022-01-01)")
@@ -375,6 +462,9 @@ def main() -> int:
 
             if finished and not any(k for k in problems if k.startswith("가락시장")):
                 state.pop("backfill_from", None)  # 지난 시세를 모두 받음
+
+    if kkey and kid and not state.get("kamis_hist_finished"):
+        kamis_history(state, status, cfg, closed, today, kkey, kid, a, problems)
 
     update_holidays(dkey, today.year + 1)
     write_meta(cfg, status, today)
