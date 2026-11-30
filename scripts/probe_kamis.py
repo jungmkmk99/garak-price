@@ -67,14 +67,15 @@ def call(code: dict, s: str, e: str, key: str, uid: str) -> dict:
         res["last"] = rows[-1]
         res["counties"] = sorted({str(r.get("countyname")) for r in rows})
         res["years"] = sorted({str(r.get("yyyy")) for r in rows})
+        res["on_1127"] = [r for r in rows if str(r.get("regday")) == "11/27" and str(r.get("yyyy")) == "2026"]
     return res
 
 
-def daily(cls: str, cat: str, day: str, key: str, uid: str) -> dict:
+def daily(cls: str, cat: str, day: str, key: str, uid: str, country: str | None = None) -> dict:
     """일자별 부류별 가격(dailyPriceByCategoryList): 그날 하루치 표. 지난 날짜도 되는지 확인."""
     cfg = SOURCES["kamis"]
     params = {"action": "dailyPriceByCategoryList", "p_product_cls_code": cls, "p_item_category_code": cat,
-              "p_country_code": cfg["country"], "p_regday": day, "p_convert_kg_yn": "Y",
+              "p_country_code": cfg["country"] if country is None else country, "p_regday": day, "p_convert_kg_yn": "Y",
               "p_cert_key": key, "p_cert_id": uid, "p_returntype": "json"}
     url = cfg["url"] + "?" + urllib.parse.urlencode(params)
     try:
@@ -111,19 +112,19 @@ def main() -> int:
     if not (key and uid):
         print("KAMIS_KEY / KAMIS_ID가 없습니다.")
         return 1
-    out = {"run_at_utc": dt.datetime.utcnow().isoformat(timespec="seconds"), "results": []}
-    for crop_id in ("rice", "gc"):
+    # 고춧가루 값이 기간 조회(최근 1년)와 하루치 조회(그 전)에서 다르게 나옴 → 지역별로 비교
+    out = {"run_at_utc": dt.datetime.utcnow().isoformat(timespec="seconds"), "results": [], "daily": []}
+    for crop_id in ("gg", "rice", "gc"):
         code = SOURCES["kamis"]["crops"][crop_id]
-        for s, e in WINDOWS:
-            r = {"crop": crop_id, "start": s, "end": e, **call(code, s, e, key, uid)}
-            out["results"].append(r)
-            print(crop_id, s, e, "행", r.get("rows"), r.get("years"), r.get("error") or r.get("not_json", "")[:80])
-    out["daily"] = []
-    for cls, cat in (("02", "100"), ("02", "200"), ("01", "200")):
-        for day in ("2022-04-12", "2024-06-03", "2026-11-27"):
-            r = {"cls": cls, "cat": cat, "day": day, **daily(cls, cat, day, key, uid)}
+        r = {"crop": crop_id, "start": "2026-11-20", "end": "2026-11-28", **call(code, "2026-11-20", "2026-11-28", key, uid)}
+        out["results"].append(r)
+        print(crop_id, r.get("counties"), r.get("on_1127"))
+    for cls, cat in (("01", "200"), ("02", "100"), ("02", "200")):
+        for country in ("1101", ""):
+            r = {"cls": cls, "cat": cat, "country": country, "day": "2026-11-27",
+                 **daily(cls, cat, "2026-11-27", key, uid, country)}
             out["daily"].append(r)
-            print("daily", cls, cat, day, "품목", r.get("items"), [h.get("item_name") for h in r.get("hits", [])])
+            print("daily", cls, cat, repr(country), [(h.get("item_name"), h.get("kind_name"), h.get("rank"), h.get("dpr1")) for h in r.get("hits", [])])
     text = json.dumps(out, ensure_ascii=False, indent=1)
     assert key not in text and (len(uid) < 3 or uid not in text)
     OUT.parent.mkdir(exist_ok=True)
