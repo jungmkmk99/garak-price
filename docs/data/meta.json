@@ -1,1 +1,1 @@
-{"sample":true,"crop_status":{"dd":"real","asp":"real","gc":"sample","gg":"sample","rice":"sample"},"fetched_at":"2026-11-30","data_end":"2026-11-29"}
+{"sample":false,"crop_status":{"dd":"real","asp":"real","gc":"real","gg":"real","rice":"real"},"fetched_at":"2026-11-30","data_end":"2026-11-27"}
