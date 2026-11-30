@@ -437,6 +437,11 @@ let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTime
 
 /* ── 자료 불러오기 ── */
 async function getJSON(path) { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); }
+// 앱을 닫지 않고 다시 띄웠을 때, 그사이 새 시세가 올라왔으면 저절로 새로 불러옴
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !META) return;
+  try { const m = await getJSON('data/meta.json'); if (m.fetched_at !== META.fetched_at || m.data_end !== META.data_end) location.reload(); } catch (e) {}
+});
 async function load() {
   document.documentElement.style.setProperty('--fs', st.fs);
   try {
