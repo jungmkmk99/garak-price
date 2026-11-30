@@ -42,7 +42,7 @@
       "how": "9월에 고추를 빻아 두셨다가 10월 중순부터 내세요."
     },
     {
-      "id": "rice", "name": "쌀", "source": "kamis",
+      "id": "rice", "name": "쌀", "source": "kamis", "no_weekday": true,
       "default_kg": 20, "default_grade": "상", "sizes": [20, 10], "pack": "", "round": 100,
       "peaks": [{ "label": "햅쌀 (10~11월)", "from": "10-01", "to": "11-30" }],
       "best": "출하는 7~9월",
