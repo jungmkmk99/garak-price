@@ -15,7 +15,7 @@
   "crops": [
     {
       "id": "dd", "name": "땅두릅", "source": "garak",
-      "default_kg": 2, "default_grade": "중", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
+      "default_kg": 2, "default_grade": "중", "sizes": [2], "pack": "상자", "round": 100,
       "peaks": [{ "label": "첫물 (3월)", "from": "03-01", "to": "03-31" }, { "label": "한창 때 (4~5월)", "from": "04-01", "to": "05-31" }],
       "best": "3월 말 ~ 4월 중순",
       "how": "노지라 크게 당기기는 어렵지만, 3월 초에 비닐 터널을 씌우면 1~2주 일찍 수확할 수 있어요."
