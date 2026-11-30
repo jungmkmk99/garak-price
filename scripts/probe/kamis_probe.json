@@ -1,12 +1,12 @@
 {
- "run_at_utc": "2026-11-30T04:57:26",
+ "run_at_utc": "2026-11-30T06:46:11",
  "results": [
   {
-   "crop": "rice",
-   "start": "2022-01-01",
-   "end": "2022-12-31",
-   "bytes": 84610,
-   "rows": 729,
+   "crop": "gg",
+   "start": "2026-11-20",
+   "end": "2026-11-28",
+   "bytes": 8479,
+   "rows": 66,
    "top_keys": [
     "condition",
     "data"
@@ -16,9 +16,147 @@
     "kindname": [],
     "countyname": "평균",
     "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "2,970"
+    "yyyy": "2026",
+    "regday": "11/20",
+    "price": "32,233"
+   },
+   "last": {
+    "itemname": "고춧가루",
+    "kindname": "국산(1kg)",
+    "countyname": "서울",
+    "marketname": "L-유통",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "25,900"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2026"
+   ],
+   "on_1127": [
+    {
+     "itemname": [],
+     "kindname": [],
+     "countyname": "평균",
+     "marketname": [],
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "32,233"
+    },
+    {
+     "itemname": [],
+     "kindname": [],
+     "countyname": "평년",
+     "marketname": [],
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "30,881"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "경동",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "42,600"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "복조리",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "38,600"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "B-유통",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "33,000"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "B`-유통",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "29,900"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "C-유통",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "24,900"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "E-유통",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "29,500"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "I-유통",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "39,800"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "K-유통",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "25,900"
+    },
+    {
+     "itemname": "고춧가루",
+     "kindname": "국산(1kg)",
+     "countyname": "서울",
+     "marketname": "L-유통",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "25,900"
+    }
+   ]
+  },
+  {
+   "crop": "rice",
+   "start": "2026-11-20",
+   "end": "2026-11-28",
+   "bytes": 2371,
+   "rows": 18,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2026",
+    "regday": "11/20",
+    "price": "3,100"
    },
    "last": {
     "itemname": "쌀",
@@ -35,205 +173,44 @@
     "평년"
    ],
    "years": [
-    "2025",
     "2026"
-   ]
-  },
-  {
-   "crop": "rice",
-   "start": "2022-01-01",
-   "end": "2022-03-31",
-   "bytes": 84610,
-   "rows": 729,
-   "top_keys": [
-    "condition",
-    "data"
    ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "2,970"
-   },
-   "last": {
-    "itemname": "쌀",
-    "kindname": "20kg(1kg)",
-    "countyname": "서울",
-    "marketname": "양곡도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "3,100"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
-   ]
-  },
-  {
-   "crop": "rice",
-   "start": "2023-06-01",
-   "end": "2023-06-30",
-   "bytes": 84610,
-   "rows": 729,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "2,970"
-   },
-   "last": {
-    "itemname": "쌀",
-    "kindname": "20kg(1kg)",
-    "countyname": "서울",
-    "marketname": "양곡도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "3,100"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
-   ]
-  },
-  {
-   "crop": "rice",
-   "start": "2024-12-31",
-   "end": "2025-12-30",
-   "bytes": 7229,
-   "rows": 60,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "2,970"
-   },
-   "last": {
-    "itemname": "쌀",
-    "kindname": "20kg(1kg)",
-    "countyname": "서울",
-    "marketname": "양곡도매",
-    "yyyy": "2025",
-    "regday": "12/30",
-    "price": "2,970"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025"
-   ]
-  },
-  {
-   "crop": "rice",
-   "start": "2025-12-31",
-   "end": "2026-11-30",
-   "bytes": 77670,
-   "rows": 669,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/31",
-    "price": "2,970"
-   },
-   "last": {
-    "itemname": "쌀",
-    "kindname": "20kg(1kg)",
-    "countyname": "서울",
-    "marketname": "양곡도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "3,100"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
-   ]
-  },
-  {
-   "crop": "rice",
-   "start": "2025-06-01",
-   "end": "2025-06-30",
-   "bytes": 84610,
-   "rows": 729,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "2,970"
-   },
-   "last": {
-    "itemname": "쌀",
-    "kindname": "20kg(1kg)",
-    "countyname": "서울",
-    "marketname": "양곡도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "3,100"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
+   "on_1127": [
+    {
+     "itemname": [],
+     "kindname": [],
+     "countyname": "평균",
+     "marketname": [],
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "3,100"
+    },
+    {
+     "itemname": [],
+     "kindname": [],
+     "countyname": "평년",
+     "marketname": [],
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "2,494"
+    },
+    {
+     "itemname": "쌀",
+     "kindname": "20kg(1kg)",
+     "countyname": "서울",
+     "marketname": "양곡도매",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "3,100"
+    }
    ]
   },
   {
    "crop": "gc",
-   "start": "2022-01-01",
-   "end": "2022-12-31",
-   "bytes": 82189,
-   "rows": 702,
+   "start": "2026-11-20",
+   "end": "2026-11-28",
+   "bytes": 2389,
+   "rows": 18,
    "top_keys": [
     "condition",
     "data"
@@ -243,9 +220,9 @@
     "kindname": [],
     "countyname": "평균",
     "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "21,900"
+    "yyyy": "2026",
+    "regday": "11/20",
+    "price": "22,500"
    },
    "last": {
     "itemname": "건고추",
@@ -262,298 +239,195 @@
     "평년"
    ],
    "years": [
-    "2025",
     "2026"
-   ]
-  },
-  {
-   "crop": "gc",
-   "start": "2022-01-01",
-   "end": "2022-03-31",
-   "bytes": 82189,
-   "rows": 702,
-   "top_keys": [
-    "condition",
-    "data"
    ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "21,900"
-   },
-   "last": {
-    "itemname": "건고추",
-    "kindname": "화건(1kg)",
-    "countyname": "서울",
-    "marketname": "가락도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "22,500"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
-   ]
-  },
-  {
-   "crop": "gc",
-   "start": "2023-06-01",
-   "end": "2023-06-30",
-   "bytes": 82189,
-   "rows": 702,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "21,900"
-   },
-   "last": {
-    "itemname": "건고추",
-    "kindname": "화건(1kg)",
-    "countyname": "서울",
-    "marketname": "가락도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "22,500"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
-   ]
-  },
-  {
-   "crop": "gc",
-   "start": "2024-12-31",
-   "end": "2025-12-30",
-   "bytes": 7289,
-   "rows": 60,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "21,900"
-   },
-   "last": {
-    "itemname": "건고추",
-    "kindname": "화건(1kg)",
-    "countyname": "서울",
-    "marketname": "가락도매",
-    "yyyy": "2025",
-    "regday": "12/30",
-    "price": "21,900"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025"
-   ]
-  },
-  {
-   "crop": "gc",
-   "start": "2025-12-31",
-   "end": "2026-11-30",
-   "bytes": 75189,
-   "rows": 642,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/31",
-    "price": "21,900"
-   },
-   "last": {
-    "itemname": "건고추",
-    "kindname": "화건(1kg)",
-    "countyname": "서울",
-    "marketname": "가락도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "22,500"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
-   ]
-  },
-  {
-   "crop": "gc",
-   "start": "2025-06-01",
-   "end": "2025-06-30",
-   "bytes": 82189,
-   "rows": 702,
-   "top_keys": [
-    "condition",
-    "data"
-   ],
-   "first": {
-    "itemname": [],
-    "kindname": [],
-    "countyname": "평균",
-    "marketname": [],
-    "yyyy": "2025",
-    "regday": "12/01",
-    "price": "21,900"
-   },
-   "last": {
-    "itemname": "건고추",
-    "kindname": "화건(1kg)",
-    "countyname": "서울",
-    "marketname": "가락도매",
-    "yyyy": "2026",
-    "regday": "11/27",
-    "price": "22,500"
-   },
-   "counties": [
-    "서울",
-    "평균",
-    "평년"
-   ],
-   "years": [
-    "2025",
-    "2026"
+   "on_1127": [
+    {
+     "itemname": [],
+     "kindname": [],
+     "countyname": "평균",
+     "marketname": [],
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "22,500"
+    },
+    {
+     "itemname": [],
+     "kindname": [],
+     "countyname": "평년",
+     "marketname": [],
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "21,656"
+    },
+    {
+     "itemname": "건고추",
+     "kindname": "화건(1kg)",
+     "countyname": "서울",
+     "marketname": "가락도매",
+     "yyyy": "2026",
+     "regday": "11/27",
+     "price": "22,500"
+    }
    ]
   }
  ],
  "daily": [
   {
-   "cls": "02",
-   "cat": "100",
-   "day": "2022-04-12",
-   "items": 13,
+   "cls": "01",
+   "cat": "200",
+   "country": "1101",
+   "day": "2026-11-27",
+   "items": 52,
    "hits": [
     {
-     "item_name": "쌀",
-     "item_code": "111",
-     "kind_name": "20kg(1kg)",
+     "item_name": "건고추",
+     "item_code": "241",
+     "kind_name": "화건(1kg)",
+     "kind_code": "00",
+     "rank": "상품",
+     "rank_code": "04",
+     "unit": "600g",
+     "day1": "당일 (11/27)",
+     "dpr1": "30,125",
+     "day2": "1일전 (11/26)",
+     "dpr2": "30,125",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "32,042",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "30,125",
+     "day5": "1개월전",
+     "dpr5": "29,375",
+     "day6": "1년전",
+     "dpr6": "32,167",
+     "day7": "일평년",
+     "dpr7": "34,208"
+    },
+    {
+     "item_name": "고춧가루",
+     "item_code": "248",
+     "kind_name": "국산(1kg)",
+     "kind_code": "00",
+     "rank": "상품",
+     "rank_code": "04",
+     "unit": "1kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "32,233",
+     "day2": "1일전 (11/26)",
+     "dpr2": "32,233",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "32,233",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "31,344",
+     "day5": "1개월전",
+     "dpr5": "33,500",
+     "day6": "1년전",
+     "dpr6": "27,678",
+     "day7": "일평년",
+     "dpr7": "30,521"
+    },
+    {
+     "item_name": "고춧가루",
+     "item_code": "248",
+     "kind_name": "중국(1kg)",
      "kind_code": "01",
      "rank": "상품",
      "rank_code": "04",
-     "unit": "20kg",
-     "day1": "당일 (04/12)",
-     "dpr1": "2,385",
-     "day2": "1일전 (04/11)",
-     "dpr2": "2,450",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "2,475",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "2,500",
+     "unit": "1kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "14,400",
+     "day2": "1일전 (11/26)",
+     "dpr2": "14,400",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "14,400",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "14,400",
      "day5": "1개월전",
-     "dpr5": "-",
+     "dpr5": "15,000",
      "day6": "1년전",
-     "dpr6": "2,865",
+     "dpr6": "14,150",
      "day7": "일평년",
-     "dpr7": "2,236"
+     "dpr7": "14,167"
+    }
+   ],
+   "head": null,
+   "condition": null
+  },
+  {
+   "cls": "01",
+   "cat": "200",
+   "country": "",
+   "day": "2026-11-27",
+   "items": 52,
+   "hits": [
+    {
+     "item_name": "건고추",
+     "item_code": "241",
+     "kind_name": "화건(1kg)",
+     "kind_code": "00",
+     "rank": "상품",
+     "rank_code": "04",
+     "unit": "600g",
+     "day1": "당일 (11/27)",
+     "dpr1": "28,087",
+     "day2": "1일전 (11/26)",
+     "dpr2": "28,100",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "27,374",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "27,035",
+     "day5": "1개월전",
+     "dpr5": "29,393",
+     "day6": "1년전",
+     "dpr6": "27,833",
+     "day7": "일평년",
+     "dpr7": "29,300"
     },
     {
-     "item_name": "쌀",
-     "item_code": "111",
-     "kind_name": "20kg(1kg)",
-     "kind_code": "01",
-     "rank": "중품",
-     "rank_code": "05",
-     "unit": "20kg",
-     "day1": "당일 (04/12)",
-     "dpr1": "2,310",
-     "day2": "1일전 (04/11)",
-     "dpr2": "2,330",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "2,350",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "2,365",
+     "item_name": "고춧가루",
+     "item_code": "248",
+     "kind_name": "국산(1kg)",
+     "kind_code": "00",
+     "rank": "상품",
+     "rank_code": "04",
+     "unit": "1kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "30,400",
+     "day2": "1일전 (11/26)",
+     "dpr2": "30,592",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "30,146",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "29,708",
      "day5": "1개월전",
-     "dpr5": "-",
+     "dpr5": "31,654",
      "day6": "1년전",
-     "dpr6": "2,765",
+     "dpr6": "27,236",
      "day7": "일평년",
-     "dpr7": "2,164"
+     "dpr7": "28,603"
     },
     {
-     "item_name": "찹쌀",
-     "item_code": "112",
-     "kind_name": "일반계(1kg)",
+     "item_name": "고춧가루",
+     "item_code": "248",
+     "kind_name": "중국(1kg)",
      "kind_code": "01",
      "rank": "상품",
      "rank_code": "04",
-     "unit": "40kg",
-     "day1": "당일 (04/12)",
-     "dpr1": "2,625",
-     "day2": "1일전 (04/11)",
-     "dpr2": "2,625",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "2,625",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "2,675",
+     "unit": "1kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "13,573",
+     "day2": "1일전 (11/26)",
+     "dpr2": "13,573",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "13,573",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "13,658",
      "day5": "1개월전",
-     "dpr5": "-",
+     "dpr5": "13,665",
      "day6": "1년전",
-     "dpr6": "3,275",
+     "dpr6": "13,432",
      "day7": "일평년",
-     "dpr7": "2,694"
-    },
-    {
-     "item_name": "찹쌀",
-     "item_code": "112",
-     "kind_name": "일반계(1kg)",
-     "kind_code": "01",
-     "rank": "중품",
-     "rank_code": "05",
-     "unit": "40kg",
-     "day1": "당일 (04/12)",
-     "dpr1": "2,500",
-     "day2": "1일전 (04/11)",
-     "dpr2": "2,500",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "2,500",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "2,500",
-     "day5": "1개월전",
-     "dpr5": "-",
-     "day6": "1년전",
-     "dpr6": "3,000",
-     "day7": "일평년",
-     "dpr7": "2,550"
+     "dpr7": "13,440"
     }
    ],
    "head": null,
@@ -562,108 +436,7 @@
   {
    "cls": "02",
    "cat": "100",
-   "day": "2024-06-03",
-   "items": 20,
-   "hits": [
-    {
-     "item_name": "쌀",
-     "item_code": "111",
-     "kind_name": "20kg(1kg)",
-     "kind_code": "01",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "20kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "2,470",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "2,470",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "2,490",
-     "day5": "1개월전",
-     "dpr5": "2,490",
-     "day6": "1년전",
-     "dpr6": "-",
-     "day7": "일평년",
-     "dpr7": "2,474"
-    },
-    {
-     "item_name": "쌀",
-     "item_code": "111",
-     "kind_name": "20kg(1kg)",
-     "kind_code": "01",
-     "rank": "중품",
-     "rank_code": "05",
-     "unit": "20kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "2,275",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "2,285",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "2,300",
-     "day5": "1개월전",
-     "dpr5": "2,300",
-     "day6": "1년전",
-     "dpr6": "-",
-     "day7": "일평년",
-     "dpr7": "2,388"
-    },
-    {
-     "item_name": "찹쌀",
-     "item_code": "112",
-     "kind_name": "일반계(1kg)",
-     "kind_code": "01",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "40kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "2,875",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "2,875",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "2,875",
-     "day5": "1개월전",
-     "dpr5": "2,850",
-     "day6": "1년전",
-     "dpr6": "-",
-     "day7": "일평년",
-     "dpr7": "3,225"
-    },
-    {
-     "item_name": "찹쌀",
-     "item_code": "112",
-     "kind_name": "일반계(1kg)",
-     "kind_code": "01",
-     "rank": "중품",
-     "rank_code": "05",
-     "unit": "40kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "2,625",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "2,625",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "2,625",
-     "day5": "1개월전",
-     "dpr5": "2,625",
-     "day6": "1년전",
-     "dpr6": "-",
-     "day7": "일평년",
-     "dpr7": "2,849"
-    }
-   ],
-   "head": null,
-   "condition": null
-  },
-  {
-   "cls": "02",
-   "cat": "100",
+   "country": "1101",
    "day": "2026-11-27",
    "items": 20,
    "hits": [
@@ -788,15 +561,136 @@
   },
   {
    "cls": "02",
-   "cat": "200",
-   "day": "2022-04-12",
-   "error": "RemoteDisconnected('Remote end closed connection without response')"
+   "cat": "100",
+   "country": "",
+   "day": "2026-11-27",
+   "items": 20,
+   "hits": [
+    {
+     "item_name": "쌀",
+     "item_code": "111",
+     "kind_name": "20kg(1kg)",
+     "kind_code": "01",
+     "rank": "상품",
+     "rank_code": "04",
+     "unit": "20kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "2,982",
+     "day2": "1일전 (11/26)",
+     "dpr2": "2,982",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "2,982",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "2,982",
+     "day5": "1개월전",
+     "dpr5": "2,977",
+     "day6": "1년전",
+     "dpr6": "2,999",
+     "day7": "일평년",
+     "dpr7": "2,639"
+    },
+    {
+     "item_name": "쌀",
+     "item_code": "111",
+     "kind_name": "20kg(1kg)",
+     "kind_code": "01",
+     "rank": "중품",
+     "rank_code": "05",
+     "unit": "20kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "2,740",
+     "day2": "1일전 (11/26)",
+     "dpr2": "2,740",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "2,740",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "2,740",
+     "day5": "1개월전",
+     "dpr5": "2,675",
+     "day6": "1년전",
+     "dpr6": "2,715",
+     "day7": "일평년",
+     "dpr7": "2,401"
+    },
+    {
+     "item_name": "찹쌀",
+     "item_code": "112",
+     "kind_name": "일반계(1kg)",
+     "kind_code": "01",
+     "rank": "상품",
+     "rank_code": "04",
+     "unit": "40kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "3,190",
+     "day2": "1일전 (11/26)",
+     "dpr2": "3,220",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "3,240",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "3,240",
+     "day5": "1개월전",
+     "dpr5": "3,295",
+     "day6": "1년전",
+     "dpr6": "3,795",
+     "day7": "일평년",
+     "dpr7": "3,324"
+    },
+    {
+     "item_name": "찹쌀",
+     "item_code": "112",
+     "kind_name": "일반계(1kg)",
+     "kind_code": "01",
+     "rank": "중품",
+     "rank_code": "05",
+     "unit": "40kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "2,925",
+     "day2": "1일전 (11/26)",
+     "dpr2": "2,925",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "2,925",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "2,925",
+     "day5": "1개월전",
+     "dpr5": "2,925",
+     "day6": "1년전",
+     "dpr6": "3,550",
+     "day7": "일평년",
+     "dpr7": "2,855"
+    },
+    {
+     "item_name": "보리쌀",
+     "item_code": "121",
+     "kind_name": "찰보리(1kg)",
+     "kind_code": "04",
+     "rank": "상품",
+     "rank_code": "04",
+     "unit": "20kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "1,950",
+     "day2": "1일전 (11/26)",
+     "dpr2": "1,950",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "1,973",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "1,973",
+     "day5": "1개월전",
+     "dpr5": "1,980",
+     "day6": "1년전",
+     "dpr6": "-",
+     "day7": "일평년",
+     "dpr7": "-"
+    }
+   ],
+   "head": null,
+   "condition": null
   },
   {
    "cls": "02",
    "cat": "200",
-   "day": "2024-06-03",
-   "items": 77,
+   "country": "1101",
+   "day": "2026-11-27",
+   "items": 79,
    "hits": [
     {
      "item_name": "건고추",
@@ -806,20 +700,20 @@
      "rank": "상품",
      "rank_code": "04",
      "unit": "30kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "21,400",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "21,400",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "21,400",
+     "day1": "당일 (11/27)",
+     "dpr1": "22,500",
+     "day2": "1일전 (11/26)",
+     "dpr2": "22,500",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "22,500",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "22,500",
      "day5": "1개월전",
-     "dpr5": "21,400",
+     "dpr5": "22,500",
      "day6": "1년전",
-     "dpr6": "-",
+     "dpr6": "21,900",
      "day7": "일평년",
-     "dpr7": "20,833"
+     "dpr7": "21,767"
     },
     {
      "item_name": "건고추",
@@ -829,20 +723,20 @@
      "rank": "중품",
      "rank_code": "05",
      "unit": "30kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "19,500",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "19,500",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "19,500",
+     "day1": "당일 (11/27)",
+     "dpr1": "21,367",
+     "day2": "1일전 (11/26)",
+     "dpr2": "21,367",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "21,367",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "21,367",
      "day5": "1개월전",
-     "dpr5": "19,500",
+     "dpr5": "21,367",
      "day6": "1년전",
-     "dpr6": "-",
+     "dpr6": "19,733",
      "day7": "일평년",
-     "dpr7": "19,167"
+     "dpr7": "19,856"
     }
    ],
    "head": null,
@@ -851,14 +745,9 @@
   {
    "cls": "02",
    "cat": "200",
+   "country": "",
    "day": "2026-11-27",
-   "error": "RemoteDisconnected('Remote end closed connection without response')"
-  },
-  {
-   "cls": "01",
-   "cat": "200",
-   "day": "2022-04-12",
-   "items": 60,
+   "items": 83,
    "hits": [
     {
      "item_name": "건고추",
@@ -867,248 +756,44 @@
      "kind_code": "00",
      "rank": "상품",
      "rank_code": "04",
-     "unit": "600g",
-     "day1": "당일 (04/12)",
-     "dpr1": "19,967",
-     "day2": "1일전 (04/11)",
-     "dpr2": "19,967",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "19,967",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "-",
+     "unit": "30kg",
+     "day1": "당일 (11/27)",
+     "dpr1": "22,453",
+     "day2": "1일전 (11/26)",
+     "dpr2": "22,453",
+     "day3": "1주일전 (11/20)",
+     "dpr3": "22,587",
+     "day4": "2주일전 (11/13)",
+     "dpr4": "22,367",
      "day5": "1개월전",
-     "dpr5": "-",
+     "dpr5": "22,413",
      "day6": "1년전",
-     "dpr6": "41,325",
+     "dpr6": "22,020",
      "day7": "일평년",
-     "dpr7": "31,021"
+     "dpr7": "21,987"
     },
-    {
-     "item_name": "건고추",
-     "item_code": "241",
-     "kind_name": "양건(~23.5)(1kg)",
-     "kind_code": "02",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "600g",
-     "day1": "당일 (04/12)",
-     "dpr1": "31,083",
-     "day2": "1일전 (04/11)",
-     "dpr2": "31,083",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "31,083",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "31,083",
-     "day5": "1개월전",
-     "dpr5": "-",
-     "day6": "1년전",
-     "dpr6": "41,333",
-     "day7": "일평년",
-     "dpr7": "33,944"
-    },
-    {
-     "item_name": "고춧가루",
-     "item_code": "248",
-     "kind_name": "국산(1kg)",
-     "kind_code": "00",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "1kg",
-     "day1": "당일 (04/12)",
-     "dpr1": "30,950",
-     "day2": "1일전 (04/11)",
-     "dpr2": "30,950",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "31,423",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "31,423",
-     "day5": "1개월전",
-     "dpr5": "-",
-     "day6": "1년전",
-     "dpr6": "37,071",
-     "day7": "일평년",
-     "dpr7": "31,125"
-    },
-    {
-     "item_name": "고춧가루",
-     "item_code": "248",
-     "kind_name": "중국(1kg)",
-     "kind_code": "01",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "1kg",
-     "day1": "당일 (04/12)",
-     "dpr1": "12,000",
-     "day2": "1일전 (04/11)",
-     "dpr2": "12,000",
-     "day3": "1주일전 (04/05)",
-     "dpr3": "12,000",
-     "day4": "2주일전 (03/29)",
-     "dpr4": "12,000",
-     "day5": "1개월전",
-     "dpr5": "-",
-     "day6": "1년전",
-     "dpr6": "11,900",
-     "day7": "일평년",
-     "dpr7": "11,305"
-    }
-   ],
-   "head": null,
-   "condition": null
-  },
-  {
-   "cls": "01",
-   "cat": "200",
-   "day": "2024-06-03",
-   "items": 60,
-   "hits": [
     {
      "item_name": "건고추",
      "item_code": "241",
      "kind_name": "화건(1kg)",
      "kind_code": "00",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "600g",
-     "day1": "당일 (06/03)",
-     "dpr1": "35,500",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "35,500",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "35,500",
-     "day5": "1개월전",
-     "dpr5": "35,500",
-     "day6": "1년전",
-     "dpr6": "-",
-     "day7": "일평년",
-     "dpr7": "30,056"
-    },
-    {
-     "item_name": "고춧가루",
-     "item_code": "248",
-     "kind_name": "국산(1kg)",
-     "kind_code": "00",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "1kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "36,100",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "35,544",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "36,267",
-     "day5": "1개월전",
-     "dpr5": "36,980",
-     "day6": "1년전",
-     "dpr6": "-",
-     "day7": "일평년",
-     "dpr7": "31,964"
-    },
-    {
-     "item_name": "고춧가루",
-     "item_code": "248",
-     "kind_name": "중국(1kg)",
-     "kind_code": "01",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "1kg",
-     "day1": "당일 (06/03)",
-     "dpr1": "13,850",
-     "day2": "1일전 (06/02)",
-     "dpr2": "-",
-     "day3": "1주일전 (05/27)",
-     "dpr3": "13,850",
-     "day4": "2주일전 (05/20)",
-     "dpr4": "13,850",
-     "day5": "1개월전",
-     "dpr5": "13,890",
-     "day6": "1년전",
-     "dpr6": "-",
-     "day7": "일평년",
-     "dpr7": "11,375"
-    }
-   ],
-   "head": null,
-   "condition": null
-  },
-  {
-   "cls": "01",
-   "cat": "200",
-   "day": "2026-11-27",
-   "items": 52,
-   "hits": [
-    {
-     "item_name": "건고추",
-     "item_code": "241",
-     "kind_name": "화건(1kg)",
-     "kind_code": "00",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "600g",
+     "rank": "중품",
+     "rank_code": "05",
+     "unit": "30kg",
      "day1": "당일 (11/27)",
-     "dpr1": "30,125",
+     "dpr1": "21,456",
      "day2": "1일전 (11/26)",
-     "dpr2": "30,125",
+     "dpr2": "21,456",
      "day3": "1주일전 (11/20)",
-     "dpr3": "32,042",
+     "dpr3": "21,600",
      "day4": "2주일전 (11/13)",
-     "dpr4": "30,125",
+     "dpr4": "21,044",
      "day5": "1개월전",
-     "dpr5": "29,375",
+     "dpr5": "21,100",
      "day6": "1년전",
-     "dpr6": "32,167",
+     "dpr6": "19,913",
      "day7": "일평년",
-     "dpr7": "34,208"
-    },
-    {
-     "item_name": "고춧가루",
-     "item_code": "248",
-     "kind_name": "국산(1kg)",
-     "kind_code": "00",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "1kg",
-     "day1": "당일 (11/27)",
-     "dpr1": "32,233",
-     "day2": "1일전 (11/26)",
-     "dpr2": "32,233",
-     "day3": "1주일전 (11/20)",
-     "dpr3": "32,233",
-     "day4": "2주일전 (11/13)",
-     "dpr4": "31,344",
-     "day5": "1개월전",
-     "dpr5": "33,500",
-     "day6": "1년전",
-     "dpr6": "27,678",
-     "day7": "일평년",
-     "dpr7": "30,521"
-    },
-    {
-     "item_name": "고춧가루",
-     "item_code": "248",
-     "kind_name": "중국(1kg)",
-     "kind_code": "01",
-     "rank": "상품",
-     "rank_code": "04",
-     "unit": "1kg",
-     "day1": "당일 (11/27)",
-     "dpr1": "14,400",
-     "day2": "1일전 (11/26)",
-     "dpr2": "14,400",
-     "day3": "1주일전 (11/20)",
-     "dpr3": "14,400",
-     "day4": "2주일전 (11/13)",
-     "dpr4": "14,400",
-     "day5": "1개월전",
-     "dpr5": "15,000",
-     "day6": "1년전",
-     "dpr6": "14,150",
-     "day7": "일평년",
-     "dpr7": "14,167"
+     "dpr7": "20,080"
     }
    ],
    "head": null,
