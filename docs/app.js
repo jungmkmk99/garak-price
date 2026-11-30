@@ -270,7 +270,7 @@ function view(c) {
     const ms = Array.from({ length: 12 }, (_, i) => i);
     const series = mkYears(y => ms.map(m => monthVal(c, y, m)), null, 'all');
     cap = '월별 평균 · 지난 5년 (가로: 1~12월) · ' + U;
-    chart = legend('all') + lineChart({ labels: ms.map(m => (m + 1) + '월'), tips: ms.map(m => (m + 1) + '월'), series, top: false, aria: cap, mainWord: '올해',
+    ctl = '<p class="fnote">보고 싶은 해만 남기세요.</p>' + legend('all'); chart = lineChart({ labels: ms.map(m => (m + 1) + '월'), tips: ms.map(m => (m + 1) + '월'), series, top: false, aria: cap, mainWord: '올해',
       why: (s, i) => (s.y === CUR && i > END.getMonth()) ? '아직 자료 없음' : '출하 없음' });
     const a5 = ms.map(m => avg(YEARS.map(y => monthVal(c, y, m)))), r = a5.map((v, i) => [v, i]).filter(x => x[0] != null).sort((a, b) => b[0] - a[0]);
     if (r.length) bul = ['값이 가장 좋은 달: ' + (r[0][1] + 1) + '월 (5년 평균 ' + won(r[0][0]) + ')', '값이 가장 낮은 달: ' + (r[r.length - 1][1] + 1) + '월 (5년 평균 ' + won(r[r.length - 1][0]) + ')'];
@@ -280,7 +280,7 @@ function view(c) {
   } else {
     const ya = YEARS.map(y => avg(Array.from({ length: 12 }, (_, m) => monthVal(c, y, m))));
     cap = '연도별 평균 · ' + U + ' (올해는 지금까지)';
-    chart = lineChart({ labels: YEARS.map(String), tips: YEARS.map(y => y + '년'), series: [{ y: CUR, name: '해마다 평균', color: color(CUR), w: 4, main: true, vals: ya }], top: true, aria: cap, mainWord: '올해', why: () => '자료 없음' });
+    ctl = '<p class="fnote">지난 5년, 해마다의 평균 값이에요. 더 고를 것은 없어요.</p>'; chart = lineChart({ labels: YEARS.map(String), tips: YEARS.map(y => y + '년'), series: [{ y: CUR, name: '해마다 평균', color: color(CUR), w: 4, main: true, vals: ya }], top: true, aria: cap, mainWord: '올해', why: () => '자료 없음' });
     const r = ya.map((v, i) => [v, i]).filter(x => x[0] != null).sort((a, b) => b[0] - a[0]);
     const first = ya.find(v => v != null);
     if (r.length) {
@@ -333,9 +333,9 @@ function crop(c) {
   const PER = ['날짜', '주간', '월', '연도'], v = view(c), pi = PER.indexOf(st.period);
   // 폴더 탭: 누른 탭과 아래 상자가 이어져 '이 선택지는 이 탭 것'이 보이게
   h += '<div class="folder"><div class="tabs ftabs">' + PER.map(p => '<button class="tab" type="button" data-period="' + p + '" aria-pressed="' + (st.period === p) + '">' + p + '</button>').join('') + '</div>' +
-    '<div class="fpanel' + (pi === 0 ? ' first' : pi === PER.length - 1 ? ' last' : '') + '"><div class="cap">' + v.cap + '</div>' + (v.ctl || '') + '</div></div>';
+    '<div class="fpanel' + (pi === 0 ? ' first' : pi === PER.length - 1 ? ' last' : '') + '">' + (v.ctl || '') + '</div></div>';
   h += '<div class="chart">' + v.chart + (v.extra || '') + '</div>';
-  h += '<div class="tip"><b>그래프 읽기</b><ul>' + v.bul.map(b => '<li>' + b + '</li>').join('') + '</ul></div><p class="src">' + esc(c.srcLabel) + (isSample(c) ? '<br>지금은 예시 자료입니다.' : '') + '</p>';
+  h += '<div class="tip"><b>그래프 읽기</b><div class="tipcap">' + v.cap + '</div><ul>' + v.bul.map(b => '<li>' + b + '</li>').join('') + '</ul></div><p class="src">' + esc(c.srcLabel) + (isSample(c) ? '<br>지금은 예시 자료입니다.' : '') + '</p>';
   return h;
 }
 const isSample = c => META.crop_status ? META.crop_status[c.id] !== 'real' : !!META.sample;
