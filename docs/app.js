@@ -422,11 +422,13 @@ async function load() {
     [CFG, META, HOL] = await Promise.all([getJSON('data/config.json'), getJSON('data/meta.json'), getJSON('data/holidays.json')]);
     const lists = await Promise.all(CFG.crops.map(c => getJSON('data/crops/' + c.id + '.json')));
     HOL.closedSet = new Set(HOL.closed);
+    const BOXV = '2', boxReset = LS.get('boxv') !== BOXV;   // 기본 상자(일반 거래 단위)를 바꾸면 BOXV를 올려 예전 선택을 한 번 지움
+    if (boxReset) LS.set('boxv', BOXV);
     CROPS = CFG.crops.map((c, i) => {
       const recs = lists[i].records || [], map = new Map(), byMonth = new Map();
       recs.forEach(r => { map.set(r.d, r); const k = r.d.slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(r); });
       const src = CFG.sources[c.source] || {};
-      let saved = null; try { saved = JSON.parse(LS.get('box.' + c.id) || 'null'); } catch (e) { saved = null; }
+      let saved = null; try { saved = boxReset ? null : JSON.parse(LS.get('box.' + c.id) || 'null'); } catch (e) { saved = null; }
       st.box[c.id] = (saved && c.sizes.includes(saved.kg) && CFG.grades[saved.gr]) ? saved : { kg: c.default_kg, gr: c.default_grade };
       return Object.assign({}, c, { map, byMonth, srcLabel: src.label || '', closedWd: src.closed_weekdays || [6] });
     });

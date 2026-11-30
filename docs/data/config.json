@@ -27,7 +27,7 @@
     },
     {
       "id": "gc", "name": "건고추", "source": "kamis",
-      "default_kg": 15, "default_grade": "상", "sizes": [15, 30], "pack": "포대", "round": 1000,
+      "default_kg": 30, "default_grade": "상", "sizes": [30, 15], "pack": "포대", "round": 1000,
       "best": "출하는 이듬해 5~7월",
       "how": "햇고추가 쏟아지는 9월은 피하시고, 저온 창고에 두셨다가 봄부터 나눠 내세요."
     },
