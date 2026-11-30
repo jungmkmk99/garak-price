@@ -28,7 +28,7 @@
       "how": "2월 초에 하우스 보온을 시작하면 첫 수확을 2월 말로 당길 수 있어요. 5~6월에는 수확을 줄이고 가을 순을 키우세요."
     },
     {
-      "id": "gc", "name": "건고추", "source": "kamis",
+      "id": "gc", "name": "건고추", "source": "kamis", "no_weekday": true,
       "default_kg": 30, "default_grade": "상", "sizes": [30, 15], "pack": "포대", "round": 1000,
       "peaks": [{ "label": "햇고추 (9~10월)", "from": "09-01", "to": "10-31" }],
       "best": "출하는 이듬해 5~7월",

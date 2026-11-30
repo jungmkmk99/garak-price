@@ -318,7 +318,7 @@ function crop(c) {
     h += '<div class="big"><span class="lab">' + lab + ' · ' + U + '</span><span class="num">' + won(t.v) + '</span><span>' + ch + '</span>' + boxUI(c) + '</div>';
   } else h += '<div class="big"><span class="lab">' + U + '</span><span class="num" style="font-size:1.4em">지금은 출하 철이 아니에요</span><span>출하 철: ' + esc(c.best) + '</span>' + boxUI(c) + '</div>';
   const wa = weekdayAvgs(c), td = topDays(wa);
-  if (td.length) {
+  if (td.length && !c.no_weekday) {              // 건고추처럼 값이 몇 달씩 그대로인 작물은 요일 추천을 안 보임
     const dn = joinDays(td);
     h += '<div class="wbox"><div class="say">지난 8주 동안 <span class="g">' + dn + '</span> 값이 높았어요.</div><div class="wbars" aria-label="요일별 지난 8주 평균 · ' + U + '">';
     const vs = wa.filter(v => v != null), lo = Math.min(...vs), hi = Math.max(...vs);
