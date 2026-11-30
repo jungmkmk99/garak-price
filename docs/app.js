@@ -296,7 +296,8 @@ function home() {
   const f = parse(META.fetched_at);
   let h = '<p class="hello"><b>' + esc(CFG.greeting) + '</b>' + kdate(f) + ' 아침 6시 시세입니다.</p><div class="crops">';
   CROPS.forEach(c => {
-    const r = marketDays(c, END, 2, 10); let pr = '출하 철 아님';
+    const r = marketDays(c, END, 2, 10), last = r.length ? null : marketDays(c, END, 1, 60)[0]; let pr = '출하 철 아님';
+    if (last) pr = '<small>마지막 ' + (last.d.getMonth() + 1) + '/' + last.d.getDate() + '</small> ' + short(last.v) + '원';
     if (r.length) { const t = r[r.length - 1].v, dlt = r.length > 1 ? t - r[0].v : 0; pr = (dlt > 0 ? '<span class="up">▲</span> ' : dlt < 0 ? '<span class="dn">▼</span> ' : '') + short(t) + '원'; }
     h += '<button class="crop" type="button" data-crop="' + c.id + '">' + (ICON[c.id] || '') + '<span class="nm">' + esc(c.name) + '</span><span class="pr">' + pr + '</span></button>';
   });
@@ -316,6 +317,8 @@ function crop(c) {
     const ch = dlt > 0 ? '<span class="up">▲ 지난 경매보다 ' + won(dlt) + ' 올랐어요</span>' : dlt < 0 ? '<span class="dn">▼ 지난 경매보다 ' + won(-dlt) + ' 내렸어요</span>' : '지난 경매와 같아요';
     const lab = isToday ? '오늘 시세' : '마지막 경매 ' + mdw(t.d) + (closedDay(c, today) ? ' · 오늘은 시장이 쉬어요' : '');
     h += '<div class="big"><span class="lab">' + lab + ' · ' + U + '</span><span class="num">' + won(t.v) + '</span><span>' + ch + '</span>' + boxUI(c) + '</div>';
+  } else if ((r.last = marketDays(c, END, 1, 60)[0])) {   // 열흘 넘게 거래가 없으면 마지막 경매 값을 날짜와 함께
+    h += '<div class="big"><span class="lab">마지막 경매 ' + mdw(r.last.d) + ' · ' + U + '</span><span class="num">' + won(r.last.v) + '</span><span>최근 열흘 동안 가락시장에 국산 ' + esc(c.name) + ' 경매가 없었어요.</span>' + boxUI(c) + '</div>';
   } else h += '<div class="big"><span class="lab">' + U + '</span><span class="num" style="font-size:1.4em">지금은 출하 철이 아니에요</span><span>출하 철: ' + esc(c.best) + '</span>' + boxUI(c) + '</div>';
   const wa = weekdayAvgs(c), td = topDays(wa);
   if (td.length && !c.no_weekday) {              // 건고추·쌀처럼 config에서 no_weekday인 작물은 요일 추천을 안 보임
