@@ -79,19 +79,24 @@ span.yr{cursor:default}
 .yr i{display:inline-block;width:18px;height:5px;border-radius:3px;background:var(--c)}
 .yr.now i{height:7px}
 .yr[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
-.lc{display:flex;flex-direction:column;gap:8px}
+.lc{position:relative}
 .lc svg{width:100%;height:auto;display:block;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
 .tipping .toplab{display:none}
-.tipbox{border:3px solid var(--fg);border-radius:14px;padding:8px 10px 10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.tipbox{position:absolute;z-index:5;left:0;top:0;max-width:min(78%,260px);border:2px solid var(--fg);border-radius:12px;padding:6px 6px 8px 10px;background:var(--bg);display:flex;flex-direction:column;gap:3px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:.92em}
+.tipbox[hidden]{display:none}
 .tt{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tt b{font-size:1.25em;font-weight:900;line-height:1.25}
-.tclose{min-height:48px;min-width:48px;padding:4px 10px;border-radius:12px;border:2px solid #9a9a9a;background:var(--card);font-weight:700;cursor:pointer;font-size:.9em;white-space:nowrap}
+.tt b{font-size:1.05em;font-weight:900;line-height:1.25}
+.tclose{min-height:40px;min-width:40px;padding:0;border-radius:10px;border:0;background:var(--card);font-weight:900;cursor:pointer;font-size:1em;line-height:1;touch-action:manipulation}
 .trow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-variant-numeric:tabular-nums}
 .trow i{display:inline-block;width:18px;height:7px;border-radius:3px;align-self:center}
 .trow .ty{font-weight:700}
-.trow .tv{font-size:1.25em;font-weight:900}
+.trow .tv{font-size:1.1em;font-weight:900}
 .trow .td{width:100%;padding-left:26px;font-size:.9em;color:var(--muted)}
 .hint{font-size:.9em;color:var(--muted);margin:0}
+.zbar{display:flex;gap:6px;flex-wrap:wrap}
+.zb{min-height:44px;padding:4px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:.9em;cursor:pointer;touch-action:manipulation}
+.zb:disabled{opacity:.35;cursor:default}
+.zinfo{font-size:.85em;color:var(--muted);margin:-2px 0 0}
 .evs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.9em;line-height:1.45}
 .evs li{display:flex;gap:6px;align-items:baseline}
 .evs li::before{content:"▲";color:var(--c)}

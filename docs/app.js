@@ -24,7 +24,7 @@ const FS = ['16px', '18px', '21px'];
 let CFG, META, HOL, CROPS = [], END, CUR, YEARS, YDESC;
 const st = {
   view: 'home', crop: null, period: '주간', hide: new Set(), cmp: new Set(), weeks: 2,
-  from: null, to: null, quick: null, boxOpen: false, box: {},
+  from: null, to: null, quick: null, boxOpen: false, box: {}, zoom: { key: '', lvl: 0, c: 1 },
   fs: FS.includes(LS.get('fs')) ? LS.get('fs') : '18px'
 };
 
@@ -116,7 +116,26 @@ function getRange(c) {
 /* ── 꺾은선 그래프 + 누르면 그날 가격 ── */
 const CH = {}; let chSeq = 0;
 function svgFont() { const w = Math.max(220, $('main').clientWidth - 28); return parseFloat(st.fs) * 0.9 * 360 / w; }
-function lineChart(o) {
+const LW = 0.7;                                      // 그래프 선 굵기 배율
+const ZMIN = 6;                                      // 확대해도 최소 이만큼은 보임
+function zoomWin(key, N) {                           // 확대 상태 → 보일 범위 [start, size]
+  const z = st.zoom; if (z.key !== key || !z.lvl || N < ZMIN * 2) return { start: 0, size: N, lvl: 0 };
+  const size = Math.max(ZMIN, Math.ceil(N / Math.pow(2, z.lvl))), start = Math.max(0, Math.min(N - size, Math.round(z.c * (N - 1) - (size - 1) / 2)));
+  return { start, size, lvl: z.lvl };
+}
+function lineChart(o0) {
+  const N = o0.labels.length, zk = st.crop + '|' + (o0.zkey || o0.aria) + '|' + N, zw = zoomWin(zk, N), off = zw.start, cut = a => a ? a.slice(off, off + zw.size) : a;
+  const o = Object.assign({}, o0, {
+    labels: cut(o0.labels), tips: cut(o0.tips),
+    series: o0.series.map(s => Object.assign({}, s, { vals: cut(s.vals), dates: cut(s.dates), _src: s })),
+    markers: (o0.markers || []).filter(m => m.i >= off && m.i < off + zw.size).map(m => Object.assign({}, m, { i: m.i - off })),
+    why: (s, i) => o0.why(s._src || s, i + off)
+  });
+  const zbar = N >= ZMIN * 2 ? '<div class="zbar" data-zk="' + esc(zk) + '" data-n="' + N + '" data-start="' + off + '" data-size="' + zw.size + '">' +
+    '<button class="zb" type="button" data-z="out"' + (zw.lvl ? '' : ' disabled') + ' aria-label="그래프 작게">－ 작게</button>' +
+    '<button class="zb" type="button" data-z="in"' + (zw.size <= ZMIN ? ' disabled' : '') + ' aria-label="그래프 크게">＋ 크게</button>' +
+    (zw.lvl ? '<button class="zb" type="button" data-z="left"' + (off === 0 ? ' disabled' : '') + ' aria-label="앞으로">◀</button><button class="zb" type="button" data-z="right"' + (off + zw.size >= N ? ' disabled' : '') + ' aria-label="뒤로">▶</button>' : '') +
+    '</div>' + (zw.lvl ? '<p class="zinfo">' + o0.labels[off] + ' ~ ' + o0.labels[off + zw.size - 1] + ' 크게 보는 중</p>' : '') : '';
   const k = 'c' + (++chSeq), f = svgFont(), W = 360, pr = 14, pl = Math.round(f * 3.4 + 8), pt = Math.round(f * 1.9 + 6), pb = Math.round(f * 2.1 + 14), H = Math.round(190 + f * 3.2), n = o.labels.length;
   const vis = o.series.filter(s => !s.hidden), all = vis.flatMap(s => s.vals).filter(v => v != null);
   if (!all.length) return '<div class="nodata">고르신 연도에 보여 드릴 값이 없어요.</div>';
@@ -128,34 +147,45 @@ function lineChart(o) {
   (o.markers || []).forEach(m => { const xx = x(m.i).toFixed(1), yb = H - pb; g += '<line x1="' + xx + '" x2="' + xx + '" y1="' + pt + '" y2="' + yb + '" stroke="' + m.color + '" stroke-width="1.4" stroke-dasharray="4 3" opacity=".6"/><path d="M' + (xx - 6) + ' ' + (yb + 11) + 'L' + xx + ' ' + (yb + 2) + 'L' + (+xx + 6) + ' ' + (yb + 11) + 'z" fill="' + m.color + '"/>'; });
   vis.slice().sort((a, b) => a.w - b.w).forEach(s => {
     let p = '', pen = false; s.vals.forEach((v, i) => { if (v != null) { p += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; } });
-    g += '<path d="' + p + '" fill="none" stroke="' + s.color + '" stroke-width="' + s.w + '" stroke-linejoin="round" stroke-linecap="round"/>';
-    s.vals.forEach((v, i) => { if (v != null && ((s.main && n <= 40) || s.vals.filter(z => z != null).length === 1)) g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (s.main ? 3.8 : 3) + '" fill="' + s.color + '"/>'; });
+    g += '<path d="' + p + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.w * LW).toFixed(2) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    s.vals.forEach((v, i) => { if (v != null && ((s.main && n <= 40) || s.vals.filter(z => z != null).length === 1)) g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + ((s.main ? 3.8 : 3) * LW).toFixed(2) + '" fill="' + s.color + '"/>'; });
   });
   const mainS = vis.find(s => s.main);
   if (mainS && o.top) {
     const t = mainS.vals.map((v, i) => [v, i]).filter(z => z[0] != null).sort((a, b) => b[0] - a[0])[0];
-    if (t) g += '<g class="toplab"><circle cx="' + x(t[1]) + '" cy="' + y(t[0]) + '" r="7" fill="none" stroke="' + mainS.color + '" stroke-width="2.5"/><text x="' + Math.min(Math.max(x(t[1]), pl + f * 1.8), W - pr - f * 1.8) + '" y="' + (y(t[0]) - 12) + '" text-anchor="middle" font-size="' + (f * 1.05).toFixed(1) + '" font-weight="900" fill="#111">' + short(t[0]) + '</text></g>';
+    if (t) g += '<g class="toplab"><circle cx="' + x(t[1]) + '" cy="' + y(t[0]) + '" r="6" fill="none" stroke="' + mainS.color + '" stroke-width="1.8"/><text x="' + Math.min(Math.max(x(t[1]), pl + f * 1.8), W - pr - f * 1.8) + '" y="' + (y(t[0]) - 12) + '" text-anchor="middle" font-size="' + (f * 1.05).toFixed(1) + '" font-weight="900" fill="#111">' + short(t[0]) + '</text></g>';
   }
   const maxL = Math.max(2, Math.floor((W - pl - pr) / (f * 3.3))), every = Math.ceil(n / maxL);
   o.labels.forEach((l, i) => { if (i % every === 0) g += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="' + fs + '" fill="#333">' + l + '</text>'; });
   CH[k] = { x, y, n, o, vis, pt, pb, H, W, pl, pr, cur: null };
-  return '<div class="lc" data-ch="' + k + '"><div class="tipbox" hidden></div><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria) + '">' + g + '<g class="hl"></g></svg></div>';
+  return zbar + '<div class="lc" data-ch="' + k + '"><div class="tipbox" hidden></div><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria) + '">' + g + '<g class="hl"></g></svg></div>';
 }
 const lcEl = k => document.querySelector('.lc[data-ch="' + k + '"]');
 function showTip(k, i) {
   const c = CH[k], el = lcEl(k); if (!c || !el) return; c.cur = i;
   const svg = el.querySelector('svg'), xx = c.x(i).toFixed(1); svg.classList.add('tipping');
   const ord = c.vis.slice().sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0) || b.y - a.y), mainS = c.vis.find(s => s.main), mv = mainS ? mainS.vals[i] : null;
-  let g = '<line x1="' + xx + '" x2="' + xx + '" y1="' + (c.pt - 6) + '" y2="' + (c.H - c.pb) + '" stroke="#111" stroke-width="2"/>', rows = '';
+  let g = '<line x1="' + xx + '" x2="' + xx + '" y1="' + (c.pt - 6) + '" y2="' + (c.H - c.pb) + '" stroke="#111" stroke-width="1.4"/>', rows = '';
   ord.forEach(s => {
     const v = s.vals[i];
-    if (v != null) g += '<circle cx="' + xx + '" cy="' + c.y(v).toFixed(1) + '" r="7.5" fill="#fff" stroke="' + s.color + '" stroke-width="4"/>';
+    if (v != null) g += '<circle cx="' + xx + '" cy="' + c.y(v).toFixed(1) + '" r="6" fill="#fff" stroke="' + s.color + '" stroke-width="3"/>';
     let d = ''; if (!s.main && v != null && mv != null) { const df = v - mv; d = '<span class="td">' + (df === 0 ? c.o.mainWord + '와 같음' : c.o.mainWord + '보다 ' + won(Math.abs(df)) + ' ' + (df > 0 ? '높음' : '낮음')) + '</span>'; }
     rows += '<div class="trow"><i style="background:' + s.color + '"></i><span class="ty">' + s.name + '</span><span class="tv">' + (v != null ? won(v) : c.o.why(s, i)) + '</span>' + d + '</div>';
   });
   el.querySelector('.hl').innerHTML = g;
   const tb = el.querySelector('.tipbox');
-  tb.innerHTML = '<div class="tt"><b>' + c.o.tips[i] + '</b><button class="tclose" type="button">닫기 ✕</button></div>' + rows; tb.hidden = false;
+  tb.innerHTML = '<div class="tt"><b>' + c.o.tips[i] + '</b><button class="tclose" type="button" aria-label="닫기">✕</button></div>' + rows; tb.hidden = false;
+  placeTip(c, el, svg, tb, i, mv);
+}
+function placeTip(c, el, svg, tb, i, mv) {            // 누른 점 바로 옆(위나 아래)에 띄움
+  const r = svg.getBoundingClientRect(), box = el.getBoundingClientRect(), sc = r.width / c.W;
+  const yv = mv != null ? mv : (c.vis.map(s => s.vals[i]).find(v => v != null));
+  const px = r.left - box.left + c.x(i) * sc, py = r.top - box.top + (yv != null ? c.y(yv) : c.pt + (c.H - c.pt - c.pb) / 2) * sc;
+  const w = tb.offsetWidth, h = tb.offsetHeight, gap = 14;
+  let left = px - w / 2; left = Math.max(0, Math.min(box.width - w, left));
+  let top = py - h - gap; if (top < 0) top = py + gap;
+  if (top + h > box.height + 40) top = Math.max(0, py - h - gap);
+  tb.style.left = left + 'px'; tb.style.top = top + 'px';
 }
 function hideTip(k) { const c = CH[k], el = lcEl(k); if (c) c.cur = null; if (!el) return; el.querySelector('.tipbox').hidden = true; el.querySelector('.hl').innerHTML = ''; el.querySelector('svg').classList.remove('tipping'); }
 function idxFrom(k, e) {
@@ -331,7 +361,9 @@ window.addEventListener('popstate', () => { const id = location.hash.slice(1); i
 /* ── 누르기 ── */
 const main = $('main');
 main.addEventListener('click', e => {
-  const tc = e.target.closest('.tclose'); if (tc) { hideTip(tc.closest('.lc').dataset.ch); return; }
+  const tc = e.target.closest('.tclose'); if (tc) { const lc = tc.closest('.lc'); if (lc) hideTip(lc.dataset.ch); return; }
+  if (e.target.closest('.tipbox')) return;
+  const zb = e.target.closest('.zb'); if (zb) { zoomBy(zb); return; }
   if (!e.target.closest('.lc')) for (const k in CH) if (CH[k].cur != null) hideTip(k);
   const cb = e.target.closest('.crop'); if (cb) { openCrop(cb.dataset.crop, true); return; }
   if (e.target.closest('#retry')) { location.reload(); return; }
@@ -342,6 +374,20 @@ main.addEventListener('click', e => {
   const tb = e.target.closest('.tab'); if (tb) { if (tb.dataset.weeks) st.weeks = +tb.dataset.weeks; else if (tb.dataset.period) st.period = tb.dataset.period; keep(); return; }
   const yb = e.target.closest('button.yr'); if (yb) { const y = +yb.dataset.yr, set = yb.dataset.mode === 'cmp' ? st.cmp : st.hide; set.has(y) ? set.delete(y) : set.add(y); keep(); }
 });
+function zoomBy(btn) {                              // 그래프 크게·작게·옆으로
+  const bar = btn.closest('.zbar'), key = bar.dataset.zk, N = +bar.dataset.n, start = +bar.dataset.start, size = +bar.dataset.size, z = st.zoom;
+  if (z.key !== key) { z.key = key; z.lvl = 0; }
+  let ctr = (start + (size - 1) / 2) / Math.max(1, N - 1);
+  const lc = bar.nextElementSibling && bar.nextElementSibling.classList.contains('zinfo') ? bar.nextElementSibling.nextElementSibling : bar.nextElementSibling;
+  const ck = lc && lc.dataset.ch, cur = ck && CH[ck] ? CH[ck].cur : null;
+  if (cur != null) ctr = (start + cur) / Math.max(1, N - 1);   // 점을 눌러 둔 곳을 가운데로
+  const step = (size / 2) / Math.max(1, N - 1);
+  if (btn.dataset.z === 'in') { z.lvl++; z.c = ctr; }
+  else if (btn.dataset.z === 'out') { z.lvl = Math.max(0, z.lvl - 1); z.c = ctr; }
+  else if (btn.dataset.z === 'left') z.c = Math.max(0, ctr - step);
+  else z.c = Math.min(1, ctr + step);
+  keep();
+}
 main.addEventListener('change', e => {
   if (e.target.id !== 'dFrom' && e.target.id !== 'dTo') return; if (!e.target.value) return;
   const d = parse(e.target.value); if (isNaN(d)) return;
@@ -350,6 +396,7 @@ main.addEventListener('change', e => {
 });
 let drag = null;
 main.addEventListener('pointerdown', e => {
+  const tc = e.target.closest('.tclose'); if (tc) { e.preventDefault(); const lc = tc.closest('.lc'); if (lc) hideTip(lc.dataset.ch); return; }
   const svg = e.target.closest('.lc svg'); if (!svg) return; const k = svg.parentNode.dataset.ch, c = CH[k]; if (!c) return;
   const i = idxFrom(k, e); if (c.cur === i) { hideTip(k); drag = null; return; }
   for (const o in CH) if (o !== k && CH[o].cur != null) hideTip(o);
