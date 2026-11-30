@@ -70,6 +70,42 @@ def call(code: dict, s: str, e: str, key: str, uid: str) -> dict:
     return res
 
 
+def daily(cls: str, cat: str, day: str, key: str, uid: str) -> dict:
+    """일자별 부류별 가격(dailyPriceByCategoryList): 그날 하루치 표. 지난 날짜도 되는지 확인."""
+    cfg = SOURCES["kamis"]
+    params = {"action": "dailyPriceByCategoryList", "p_product_cls_code": cls, "p_item_category_code": cat,
+              "p_country_code": cfg["country"], "p_regday": day, "p_convert_kg_yn": "Y",
+              "p_cert_key": key, "p_cert_id": uid, "p_returntype": "json"}
+    url = cfg["url"] + "?" + urllib.parse.urlencode(params)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "garak-price-app/1.0"}), timeout=60) as r:
+            text = r.read().decode("utf-8", errors="replace")
+    except Exception as ex:
+        return {"error": repr(ex)}
+    text = text.replace(key, "<KEY>").replace(uid, "<ID>")
+    try:
+        obj = json.loads(text)
+    except Exception:
+        return {"not_json": text[:600]}
+    items = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            if "item_name" in o or "itemname" in o:
+                items.append(o)
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(obj)
+    want = ("쌀", "건고추", "고춧가루")
+    hit = [i for i in items if any(w in str(i.get("item_name", i.get("itemname", ""))) for w in want)]
+    return {"items": len(items), "hits": hit[:8], "head": text[:400] if not items else None,
+            "condition": (obj.get("data") or {}).get("condition") if isinstance(obj.get("data"), dict) else obj.get("condition")}
+
+
 def main() -> int:
     key, uid = os.environ.get("KAMIS_KEY", "").strip(), os.environ.get("KAMIS_ID", "").strip()
     if not (key and uid):
@@ -82,6 +118,12 @@ def main() -> int:
             r = {"crop": crop_id, "start": s, "end": e, **call(code, s, e, key, uid)}
             out["results"].append(r)
             print(crop_id, s, e, "행", r.get("rows"), r.get("years"), r.get("error") or r.get("not_json", "")[:80])
+    out["daily"] = []
+    for cls, cat in (("02", "100"), ("02", "200"), ("01", "200")):
+        for day in ("2022-04-12", "2024-06-03", "2026-11-27"):
+            r = {"cls": cls, "cat": cat, "day": day, **daily(cls, cat, day, key, uid)}
+            out["daily"].append(r)
+            print("daily", cls, cat, day, "품목", r.get("items"), [h.get("item_name") for h in r.get("hits", [])])
     text = json.dumps(out, ensure_ascii=False, indent=1)
     assert key not in text and (len(uid) < 3 or uid not in text)
     OUT.parent.mkdir(exist_ok=True)
