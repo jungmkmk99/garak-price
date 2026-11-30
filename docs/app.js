@@ -305,8 +305,9 @@ function home() {
 }
 function boxUI(c) {
   const b = st.box[c.id];
-  let h = '<button class="pbtn" type="button" id="boxToggle" aria-expanded="' + st.boxOpen + '">상자·등급 바꾸기 ' + (st.boxOpen ? '▲' : '▼') + '</button>';
-  if (st.boxOpen) h += '<div class="bxwrap"><div class="bxl">상자 크기</div><div class="bxrow">' + c.sizes.map(kg => '<button class="tab bx" type="button" data-kg="' + kg + '" aria-pressed="' + (b.kg === kg) + '">' + kgL(kg) + '</button>').join('') + '</div>' +
+  const many = c.sizes.length > 1;               // 상자 크기가 하나뿐이면(땅두릅·아스파라거스) 등급만 고르게
+  let h = '<button class="pbtn" type="button" id="boxToggle" aria-expanded="' + st.boxOpen + '">' + (many ? '상자·등급' : '등급') + ' 바꾸기 ' + (st.boxOpen ? '▲' : '▼') + '</button>';
+  if (st.boxOpen) h += '<div class="bxwrap">' + (many ? '<div class="bxl">상자 크기</div><div class="bxrow">' + c.sizes.map(kg => '<button class="tab bx" type="button" data-kg="' + kg + '" aria-pressed="' + (b.kg === kg) + '">' + kgL(kg) + '</button>').join('') + '</div>' : '') +
     '<div class="bxl">등급</div><div class="bxrow">' + Object.keys(CFG.grades).map(g => '<button class="tab bx" type="button" data-gr="' + g + '" aria-pressed="' + (b.gr === g) + '">' + g + '</button>').join('') + '</div></div>';
   return h;
 }
