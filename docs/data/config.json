@@ -16,30 +16,35 @@
     {
       "id": "dd", "name": "땅두릅", "source": "garak",
       "default_kg": 2, "default_grade": "중", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
+      "peaks": [{ "label": "첫물 (3월)", "from": "03-01", "to": "03-31" }, { "label": "한창 때 (4~5월)", "from": "04-01", "to": "05-31" }],
       "best": "3월 말 ~ 4월 중순",
       "how": "노지라 크게 당기기는 어렵지만, 3월 초에 비닐 터널을 씌우면 1~2주 일찍 수확할 수 있어요."
     },
     {
       "id": "asp", "name": "아스파라거스", "source": "garak",
       "default_kg": 1, "default_grade": "중", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
+      "peaks": [{ "label": "봄 (4~5월)", "from": "04-01", "to": "05-31" }, { "label": "초여름 (6~7월)", "from": "06-01", "to": "07-31" }, { "label": "늦여름 (8~9월)", "from": "08-01", "to": "09-30" }],
       "best": "2월 말 ~ 4월 초, 9~11월",
       "how": "2월 초에 하우스 보온을 시작하면 첫 수확을 2월 말로 당길 수 있어요. 5~6월에는 수확을 줄이고 가을 순을 키우세요."
     },
     {
       "id": "gc", "name": "건고추", "source": "kamis",
       "default_kg": 30, "default_grade": "상", "sizes": [30, 15], "pack": "포대", "round": 1000,
+      "peaks": [{ "label": "햇고추 (9~10월)", "from": "09-01", "to": "10-31" }],
       "best": "출하는 이듬해 5~7월",
       "how": "햇고추가 쏟아지는 9월은 피하시고, 저온 창고에 두셨다가 봄부터 나눠 내세요."
     },
     {
       "id": "gg", "name": "고춧가루", "source": "kamis",
       "default_kg": 1, "default_grade": "상", "sizes": [1, 0.5], "pack": "", "round": 100,
+      "peaks": [{ "label": "김장철 (10~11월)", "from": "10-01", "to": "11-30" }],
       "best": "10~11월 (김장철)",
       "how": "9월에 고추를 빻아 두셨다가 10월 중순부터 내세요."
     },
     {
       "id": "rice", "name": "쌀", "source": "kamis",
       "default_kg": 20, "default_grade": "상", "sizes": [20, 10], "pack": "", "round": 100,
+      "peaks": [{ "label": "햅쌀 (10~11월)", "from": "10-01", "to": "11-30" }],
       "best": "출하는 7~9월",
       "how": "햅쌀이 나오는 10월은 피하시고, 저장 여건이 되시면 일부를 여름까지 두셨다가 내세요."
     }

@@ -103,6 +103,12 @@ function quickRange(q) {
   if (q === 'ly') { const m = new Date(e.getFullYear() - 1, e.getMonth(), e.getDate()); return { f: addD(m, -14), t: addD(m, 14) }; }
   return { f: new Date(e.getFullYear(), 0, 1), t: new Date(e) };
 }
+function peakRange(pk) {                    // 그 철의 가장 최근 기간 (이미 시작했으면 올해, 아니면 작년)
+  const mk = (y, s) => { const [m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  let y = END.getFullYear(); if (mk(y, pk.from) > END) y--;
+  const f = mk(y, pk.from), t = mk(y, pk.to);
+  return { f, t: t > END ? new Date(END) : t };
+}
 function getRange(c) {
   const lo = new Date(YEARS[0], 0, 1); let note = '';
   let to = st.to ? new Date(st.to) : new Date(END), from;
@@ -216,6 +222,7 @@ function view(c) {
   if (p === '날짜') {
     const r = getRange(c), Y0 = r.from.getFullYear();
     const pick = '<div class="qgrid">' + QUICK.map(([q, l]) => '<button class="tab qbtn" type="button" data-q="' + q + '" aria-pressed="' + (st.quick === q) + '">' + l + '</button>').join('') + '</div>' +
+      ((c.peaks || []).length ? '<p class="divider">── 거래 많은 때 ──</p><div class="qgrid pk">' + c.peaks.map((pk, i) => '<button class="tab qbtn" type="button" data-peak="' + i + '" aria-pressed="' + (st.quick === 'p' + i) + '">' + esc(pk.label) + '</button>').join('') + '</div>' : '') +
       '<p class="divider">── 날짜 직접 고르기 ──</p>' +
       '<div class="range"><label for="dFrom">시작 날짜<input type="date" id="dFrom" value="' + ymd(r.from) + '" min="' + YEARS[0] + '-01-01" max="' + ymd(END) + '"></label>' +
       '<label for="dTo">종료 날짜<input type="date" id="dTo" value="' + ymd(r.to) + '" min="' + YEARS[0] + '-01-01" max="' + ymd(END) + '"></label></div>' +
@@ -375,7 +382,9 @@ main.addEventListener('click', e => {
   if (e.target.closest('#retry')) { location.reload(); return; }
   if (e.target.closest('#boxToggle')) { st.boxOpen = !st.boxOpen; keep(); return; }
   const bx = e.target.closest('.bx'); if (bx) { const b = st.box[st.crop]; if (bx.dataset.kg) b.kg = +bx.dataset.kg; if (bx.dataset.gr) b.gr = bx.dataset.gr; LS.set('box.' + st.crop, JSON.stringify(b)); keep(); return; }
-  const qb = e.target.closest('.qbtn'); if (qb) { st.quick = qb.dataset.q; const r = quickRange(st.quick); st.from = r.f; st.to = r.t; keep(); return; }
+  const qb = e.target.closest('.qbtn'); if (qb) {
+    const r = qb.dataset.peak != null ? peakRange(CROPS.find(c => c.id === st.crop).peaks[+qb.dataset.peak]) : quickRange(qb.dataset.q);
+    st.quick = qb.dataset.peak != null ? 'p' + qb.dataset.peak : qb.dataset.q; st.from = r.f; st.to = r.t; keep(); return; }
   if (e.target.closest('#rangeReset')) { st.from = st.to = st.quick = null; keep(); return; }
   const tb = e.target.closest('.tab'); if (tb) { if (tb.dataset.weeks) st.weeks = +tb.dataset.weeks; else if (tb.dataset.period) st.period = tb.dataset.period; keep(); return; }
   const yb = e.target.closest('button.yr'); if (yb) { const y = +yb.dataset.yr, set = yb.dataset.mode === 'cmp' ? st.cmp : st.hide; set.has(y) ? set.delete(y) : set.add(y); keep(); }
