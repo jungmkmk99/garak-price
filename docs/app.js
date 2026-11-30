@@ -310,8 +310,14 @@ function crop(c) {
   const wa = weekdayAvgs(c), td = topDays(wa);
   if (td.length) {
     const dn = joinDays(td);
-    h += '<div><div class="say">지난 8주 동안 <span class="g">' + dn + '</span> 값이 높았어요.<br>그래서 이번 주도 <span class="g">' + dn + '</span>을 권해요.</div><div class="days">';
-    DAYS.forEach((name, i) => { const closed = c.closedWd.includes((i + 1) % 7); h += closed ? '<div class="day off">' + name + '<br>쉼</div>' : '<div class="day' + (td.includes(i) ? ' go' : '') + '">' + name + '</div>'; });
+    h += '<div><div class="say">지난 8주 동안 <span class="g">' + dn + '</span> 값이 높았어요.<br>그래서 이번 주도 <span class="g">' + dn + '</span>을 권해요.</div><div class="wbars" aria-label="요일별 지난 8주 평균 · ' + U + '">';
+    const vs = wa.filter(v => v != null), lo = Math.min(...vs), hi = Math.max(...vs);
+    DAYS.forEach((name, i) => {                     // 요일별 지난 8주 평균을 가로 막대로 (높은 날은 초록)
+      const closed = c.closedWd.includes((i + 1) % 7), v = wa[i], go = td.includes(i);
+      if (closed || v == null) { h += '<div class="wrow off"><b>' + name + '</b><span class="wnote">' + (closed ? '시장 쉬는 날' : '거래 없음') + '</span></div>'; return; }
+      const w = hi > lo ? 30 + 70 * (v - lo) / (hi - lo) : 100;
+      h += '<div class="wrow' + (go ? ' go' : '') + '"><b>' + name + '</b><span class="wbar"><i style="width:' + w.toFixed(0) + '%"></i></span><span class="wv">' + won(roundC(c, v)) + '</span></div>';
+    });
     h += '</div><div class="send"><span class="base">새벽 경매 기준입니다.</span>' + td.slice().sort((a, b) => a - b).map(i => '<span>' + DAYS[i] + '요일 새벽 경매 <span class="g">→ ' + DAYS[(i + 6) % 7] + '요일에 보내세요</span></span>').join('') + '</div></div>';
   }
   h += '<div class="tabs">' + ['날짜', '주간', '월', '연도'].map(p => '<button class="tab" type="button" data-period="' + p + '" aria-pressed="' + (st.period === p) + '">' + p + '</button>').join('') + '</div>';
