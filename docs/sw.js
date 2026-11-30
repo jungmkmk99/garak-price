@@ -1,7 +1,7 @@
 /* 오프라인에서도 열리게 하고, 새 버전이 나오면 다음에 열 때 바로 바뀌게 합니다.
  * 앱 화면(파일)은 캐시에 두고 새 버전이 있으면 바꿉니다. 시세 자료는 늘 인터넷에서 먼저 받고, 안 되면 마지막 자료를 씁니다.
  * 앱 파일을 고치면 VERSION 숫자를 올려 주세요. */
-const VERSION = 'garak-v10';
+const VERSION = 'garak-v11';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.ico', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
