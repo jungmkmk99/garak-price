@@ -467,7 +467,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 새 버전 앱이 들어오면 한 번 새로 고쳐 바로 새 화면을 보여 줌 (처음 설치 때는 안 함)
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
-  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(r => {
+    r.update();
+    // 휴대폰에서 앱을 닫지 않고 다시 띄울 때도 새 버전이 있는지 확인
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+  }).catch(() => {});
 }
 load();
 })();
