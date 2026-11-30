@@ -310,7 +310,7 @@ function crop(c) {
   const wa = weekdayAvgs(c), td = topDays(wa);
   if (td.length) {
     const dn = joinDays(td);
-    h += '<div class="wbox"><div class="say">지난 8주 동안 <span class="g">' + dn + '</span> 값이 높았어요.<br>그래서 이번 주도 <span class="g">' + dn + '</span>을 권해요.</div><div class="wbars" aria-label="요일별 지난 8주 평균 · ' + U + '">';
+    h += '<div class="wbox"><div class="say">지난 8주 동안 <span class="g">' + dn + '</span> 값이 높았어요.</div><div class="wbars" aria-label="요일별 지난 8주 평균 · ' + U + '">';
     const vs = wa.filter(v => v != null), lo = Math.min(...vs), hi = Math.max(...vs);
     DAYS.forEach((name, i) => {                     // 요일별 지난 8주 평균을 가로 막대로 (높은 날은 초록)
       const closed = c.closedWd.includes((i + 1) % 7), v = wa[i], go = td.includes(i);
