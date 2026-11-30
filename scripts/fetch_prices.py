@@ -130,7 +130,9 @@ def kamis_crop(crop_id: str, code: dict, start: dt.date, end: dt.date, key: str,
             })
             rows = find_rows(obj, ("regday", "price"))
             grade = cfg["rank_to_grade"].get(rank, "상")
-            pick: dict[str, tuple[int, float]] = {}  # 날짜 → (우선순위, 가격): 서울 > 평균 > 그 밖
+            # 날짜 → (우선순위, 가격). '평균' 행이 서울(p_countrycode) 여러 시장·가게의 평균이고, 하루치 조회 값과 같음.
+            # '서울' 행은 시장·가게 하나씩이라(고춧가루는 경동시장 등 9곳) 평균이 없을 때만 씀. (2026-11-30 확인)
+            pick: dict[str, tuple[int, float]] = {}
             for r in rows:
                 county = str(r.get("countyname", ""))
                 if "평년" in county:
@@ -141,7 +143,7 @@ def kamis_crop(crop_id: str, code: dict, start: dt.date, end: dt.date, key: str,
                     continue
                 mm, dd = rd.split("/")[:2]
                 d = f"{y}-{int(mm):02d}-{int(dd):02d}"
-                pr = 0 if "서울" in county else 1 if "평균" in county else 2
+                pr = 0 if "평균" in county else 1 if "서울" in county else 2
                 if d not in pick or pr < pick[d][0]:
                     pick[d] = (pr, p)
             for d, (_, p) in pick.items():
@@ -397,11 +399,17 @@ def main() -> int:
     problems = []
 
     if kkey and kid:
+        # 2026-11-30: 고춧가루가 서울 가게 한 곳 값으로 들어가 있던 것을 평균으로 바로잡으려고 최근 1년치를 한 번 다시 받음
+        kstart = start if state.get("kamis_avg_fixed") else min(start, today - dt.timedelta(days=370))
+        kok = True
         for crop_id, code in SOURCES["kamis"]["crops"].items():
             try:
-                merge(crop_id, kamis_crop(crop_id, code, start, today, kkey, kid), status)
+                merge(crop_id, kamis_crop(crop_id, code, kstart, today, kkey, kid), status)
             except Exception as e:
+                kok = False
                 problems.append(f"KAMIS {crop_id}: {e}")
+        if kok:
+            state["kamis_avg_fixed"] = True
 
     if dkey:
         if not SOURCES["garak"]["verified"]:
