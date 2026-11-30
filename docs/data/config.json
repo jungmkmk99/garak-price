@@ -5,7 +5,7 @@
   "sources": {
     "garak": {
       "label": "자료: 가락시장 경매 가격 (한국농수산식품유통공사, 공공데이터포털)",
-      "closed_weekdays": [6]
+      "closed_weekdays": [0]
     },
     "kamis": {
       "label": "자료: 농산물유통정보 KAMIS (한국농수산식품유통공사)",

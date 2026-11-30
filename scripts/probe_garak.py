@@ -93,7 +93,7 @@ def main() -> int:
     if not dates:
         t = dt.datetime.utcnow() + dt.timedelta(hours=9)
         d = t.date() - dt.timedelta(days=1)
-        while d.weekday() == 5:
+        while d.weekday() == 6:
             d -= dt.timedelta(days=1)
         dates = [d.isoformat(), "2026-04-14", "2026-10-20"]
     out = {"url": SOURCES["garak"]["url"], "run_at_utc": dt.datetime.utcnow().isoformat(timespec="seconds"),

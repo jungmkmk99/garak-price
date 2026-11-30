@@ -418,7 +418,7 @@ def main() -> int:
             done = set(state.setdefault("garak_done", []))
             recent = {(today - dt.timedelta(days=i)).isoformat() for i in range(15)}
             todo = [d for d in date_range(start, today)
-                    if d.weekday() != 5 and d.isoformat() not in closed and (d.isoformat() not in done or d.isoformat() in recent)]
+                    if d.weekday() != 6 and d.isoformat() not in closed and (d.isoformat() not in done or d.isoformat() in recent)]
             crops = SOURCES["garak"]["crops"]
             log(f"가락시장: 받을 날 {len(todo)}일")
 

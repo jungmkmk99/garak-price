@@ -54,7 +54,7 @@ const joinDays = idx => idx.slice().sort((a, b) => a - b).map(i => DAYS[i]).join
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /* ── 시세 계산 ── */
-const garakClosed = d => d.getDay() === 6 || HOL.closedSet.has(ymd(d));
+const garakClosed = d => d.getDay() === 0 || HOL.closedSet.has(ymd(d));
 const closedDay = (c, d) => c.closedWd.includes(d.getDay()) || HOL.closedSet.has(ymd(d));
 function perKg(c, p) {                     // 고른 등급의 kg당 가격. 그 등급이 없으면 다른 등급에서 비율로 환산
   const g = st.box[c.id].gr;
