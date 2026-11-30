@@ -57,6 +57,8 @@ main{flex:1;padding:14px max(14px,env(safe-area-inset-right,0px)) calc(28px + en
 .say{font-weight:700;font-size:1.05em;line-height:1.55;margin-bottom:10px}
 .g{color:var(--good);font-weight:900}
 .days{display:flex;gap:5px}
+.wbox{background:#e9f4eb;border-radius:16px;padding:14px}
+.wbox .say{margin-bottom:0}
 .wbars{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .wrow{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .wrow b{width:1.4em;font-weight:900;font-size:1.05em}
@@ -70,8 +72,6 @@ main{flex:1;padding:14px max(14px,env(safe-area-inset-right,0px)) calc(28px + en
 .day{flex:1;text-align:center;padding:10px 0;border-radius:12px;border:2px solid var(--line);font-weight:900;font-size:1.05em;min-width:0}
 .day.go{background:var(--good);border-color:var(--good);color:#fff}
 .day.off{color:var(--muted);font-weight:500;font-size:.9em;display:flex;align-items:center;justify-content:center;line-height:1.2}
-.send{margin-top:10px;font-size:1.05em;font-weight:900;line-height:1.55;display:flex;flex-direction:column;gap:2px}
-.send .base{font-size:.9em;font-weight:500;color:var(--muted)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tab{font-size:.9em;font-weight:700;min-height:48px;padding:6px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;word-break:keep-all;line-height:1.25}
 .tab[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
