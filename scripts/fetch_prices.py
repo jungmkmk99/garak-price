@@ -291,6 +291,13 @@ def main() -> int:
         return 0
 
     today = today_kst()
+    if a.backfill:
+        try:
+            parse(a.backfill.strip())
+        except Exception:
+            log(f"'{a.backfill}'은(는) 날짜 하나가 아닙니다. 예: 2022-01-01 처럼 날짜 하나만 적거나, 칸을 비워 두세요. 아무것도 바꾸지 않았습니다.")
+            return 1
+        a.backfill = a.backfill.strip()
     state = load_state()
     if a.backfill:
         state["backfill_from"] = a.backfill
