@@ -1,7 +1,7 @@
 {
   "app_name": "가락시장 시세",
   "greeting": "대한민국 최고의 농부 정연규님, 안녕하세요.",
-  "grades": { "특": 1.0, "상": 0.85, "중": 0.7 },
+  "grades": { "상": 1.0, "중": 0.8, "하": 0.6 },
   "sources": {
     "garak": {
       "label": "자료: 가락시장 경매 가격 (한국농수산식품유통공사, 공공데이터포털)",
@@ -15,13 +15,13 @@
   "crops": [
     {
       "id": "dd", "name": "땅두릅", "source": "garak",
-      "default_kg": 1, "default_grade": "특", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
+      "default_kg": 2, "default_grade": "중", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
       "best": "3월 말 ~ 4월 중순",
       "how": "노지라 크게 당기기는 어렵지만, 3월 초에 비닐 터널을 씌우면 1~2주 일찍 수확할 수 있어요."
     },
     {
       "id": "asp", "name": "아스파라거스", "source": "garak",
-      "default_kg": 1, "default_grade": "특", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
+      "default_kg": 1, "default_grade": "중", "sizes": [1, 2, 4], "pack": "상자", "round": 100,
       "best": "2월 말 ~ 4월 초, 9~11월",
       "how": "2월 초에 하우스 보온을 시작하면 첫 수확을 2월 말로 당길 수 있어요. 5~6월에는 수확을 줄이고 가을 순을 키우세요."
     },

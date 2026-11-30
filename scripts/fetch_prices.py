@@ -19,7 +19,6 @@ import concurrent.futures as cf
 import datetime as dt
 import json
 import os
-import statistics
 import sys
 import threading
 import time
@@ -219,11 +218,19 @@ def _largest_list(obj) -> list[dict]:
     return best
 
 
+GARAK_METHOD = 2  # 2: 공식 시황처럼 상·중·하 (2026-11-30). 바뀌면 지난 시세를 모두 다시 계산
+
+
 def garak_day(crop: dict, rows: list[dict]) -> dict | None:
-    """한 작물의 하루치 행 → 등급별 kg당 가격(거래량 가중)과 총 거래량(kg).
-    한 행은 법인·등급·산지별 묶음이고, kg당 가격 = 총 금액 / 총 kg 입니다. 적은 거래·튀는 값은 뺍니다."""
+    """한 작물의 하루치 행 → 상·중·하 kg당 가격과 총 거래량(kg). 가락시장 공식 시황 방식에 맞춤.
+
+    공식 시황의 상·중·하는 경매 등급 이름이 아니라 그날 기준 포장(땅두릅 2kg, 아스파라거스 1kg 등)
+    상자들을 값 순서로 줄 세워 나눈 값입니다. 법인마다 등급 이름이 제각각이라(하 > 특인 날도 있음)
+    등급 이름은 쓰지 않습니다. 상자 수로 가중해 비싼 쪽 20% = 상, 가운데 60% = 중, 싼 쪽 20% = 하.
+    2026-03-28·04-20·04-25 공식 값과 견줘 평균 5% 안쪽으로 맞음. 상자 값 = 총 금액 / 상자 수."""
     cfg, f = SOURCES["garak"], SOURCES["garak"]["fields"]
-    items = []
+    std = float(crop.get("std_kg", 1))
+    lots, other, vol = [], [], 0.0  # (상자 값, 상자 수)
     for r in rows:
         name = str(r.get(f["item"], ""))
         if crop.get("sclsf_names") and name not in crop["sclsf_names"]:
@@ -233,33 +240,34 @@ def garak_day(crop: dict, rows: list[dict]) -> dict | None:
         uname = str(r.get(f["unit_name"], "")).strip().lower()
         if uname not in ("kg", "g"):
             continue  # 개·단 같은 단위는 kg로 바꿀 수 없어서 뺌
-        kg = num(r.get(f["total_kg"])) or 0
-        if uname == "g":
-            kg /= 1000
+        div = 1000 if uname == "g" else 1
+        kg = (num(r.get(f["total_kg"])) or 0) / div
+        unit = (num(r.get(f["unit_qty"])) or 0) / div
         total = num(r.get(f["total_price"]))
-        if total and kg:
-            price = total / kg
-        else:
-            unit = num(r.get(f["unit_qty"])) or 0
-            unit = unit / 1000 if uname == "g" else unit
-            avg = num(r.get(f["avg_price"]))
-            price = avg / unit if avg and unit else None
-        if not price or price <= 0 or kg < cfg["min_kg"]:
+        if not (total and total > 0 and kg > 0 and unit > 0):
             continue
-        g = cfg["grade_map"].get(str(r.get(f["grade"], "")).strip())
-        if g:
-            items.append((g, price, kg))
-    if not items:
+        vol += kg
+        per_std = total / kg * std  # 기준 포장 하나 값
+        (lots if abs(unit - std) < 1e-6 else other).append((per_std, kg / std))
+    use = lots or other  # 기준 포장 거래가 없는 날만 다른 포장을 kg로 환산해 씀
+    if not use or sum(w for _, w in use) < cfg.get("min_boxes", 1):
         return None
-    p, vol = {}, 0.0
-    for g in {i[0] for i in items}:
-        gs = [i for i in items if i[0] == g]
-        med = statistics.median(i[1] for i in gs)
-        keep = [i for i in gs if abs(i[1] - med) <= med * cfg["outlier_ratio"]]
-        w = sum(i[2] for i in keep)
-        if w:
-            p[g] = round(sum(i[1] * i[2] for i in keep) / w, 1)
-            vol += w
+    bands = cfg.get("bands", [0.2, 0.6, 0.2])
+    use.sort(key=lambda t: -t[0])
+    W = sum(w for _, w in use)
+    edges = [W * bands[0], W * (bands[0] + bands[1]), W]
+    sums, wts = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+    acc, k = 0.0, 0
+    for v, w in use:
+        while w > 1e-9:
+            while k < 2 and acc >= edges[k] - 1e-9:
+                k += 1
+            take = min(w, edges[k] - acc) if k < 2 else w
+            sums[k] += v * take
+            wts[k] += take
+            acc += take
+            w -= take
+    p = {g: round(sums[i] / wts[i] / std, 1) for i, g in enumerate(("상", "중", "하")) if wts[i] > 0}
     return {"p": p, "v": round(vol)} if p else None
 
 
@@ -363,7 +371,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backfill", help="이 날짜부터 받기 (예: 2022-01-01)")
     ap.add_argument("--probe-garak", help="가락시장 응답 모양 확인할 날짜")
-    ap.add_argument("--max-calls", type=int, default=3000, help="한 번 실행에 보낼 최대 요청 수 (일일 한도 보호)")
+    ap.add_argument("--max-calls", type=int, default=5000, help="한 번 실행에 보낼 최대 요청 수 (일일 한도 보호)")
     ap.add_argument("--max-minutes", type=float, default=70, help="이 시간이 지나면 저장하고 멈춤 (GitHub 제한 90분 안에서)")
     ap.add_argument("--workers", type=int, default=4, help="동시에 보낼 요청 수")
     a = ap.parse_args()
@@ -390,6 +398,13 @@ def main() -> int:
     state = load_state()
     if a.backfill:
         state["backfill_from"] = a.backfill
+    if state.get("garak_method") != GARAK_METHOD:
+        # 계산 방법이 바뀜 → 가락시장 지난 시세를 처음부터 다시 받아 같은 방법으로 맞춤 (토요일도 이때 채워짐)
+        state["garak_done"] = []
+        state["backfill_from"] = min(state.get("backfill_from") or "2022-01-01", "2022-01-01")
+        state["garak_method"] = GARAK_METHOD
+        for cid in SOURCES["garak"]["crops"]:
+            write_crop(cid, [])  # 예전 방법(특 등급) 값과 섞이지 않게 비우고 새로 채움
     # 지난 시세를 다 받기 전에는 매일 실행도 처음 날짜부터 (이미 받은 날은 건너뜀)
     start = min(today - dt.timedelta(days=14), parse(state["backfill_from"])) if state.get("backfill_from") else today - dt.timedelta(days=14)
     status = state.setdefault("crop_status", {})
@@ -419,6 +434,7 @@ def main() -> int:
             recent = {(today - dt.timedelta(days=i)).isoformat() for i in range(15)}
             todo = [d for d in date_range(start, today)
                     if d.weekday() != 6 and d.isoformat() not in closed and (d.isoformat() not in done or d.isoformat() in recent)]
+            todo.reverse()  # 최근 날짜부터: 중간에 멈춰도 앱에 요즘 시세가 먼저 보이게
             crops = SOURCES["garak"]["crops"]
             log(f"가락시장: 받을 날 {len(todo)}일")
 
