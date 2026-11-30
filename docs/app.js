@@ -218,7 +218,7 @@ function eventMarks(dates, mode) {
 
 /* ── 기간별 그래프 + 그래프 읽기 ── */
 function view(c) {
-  const p = st.period, U = unit(c); let cap = '', chart = '', bul = [], extra = '';
+  const p = st.period, U = unit(c); let cap = '', ctl = '', chart = '', bul = [], extra = '';
   if (p === '날짜') {
     const r = getRange(c), Y0 = r.from.getFullYear();
     const pick = '<div class="qgrid">' + QUICK.map(([q, l]) => '<button class="tab qbtn" type="button" data-q="' + q + '" aria-pressed="' + (st.quick === q) + '">' + l + '</button>').join('') + '</div>' +
@@ -229,7 +229,7 @@ function view(c) {
       '<button class="pbtn" type="button" id="rangeReset" style="align-self:flex-start">최근 2주로 되돌리기</button>' + (r.note ? '<p class="hint">' + r.note + '</p>' : '');
     const rows = []; for (let d = new Date(r.from); d <= r.to; d = addD(d, 1)) { const v = price(c, d); if (v != null) rows.push({ d: new Date(d), v }); }
     cap = ky(r.from) + ' ~ ' + ky(r.to) + ' · 경매 ' + rows.length + '번 · ' + U;
-    if (rows.length < 2) return { cap, chart: pick + '<div class="nodata">고르신 기간에는 ' + c.name + ' 경매가 없어요.<br>출하 철(' + c.best + ')로 날짜를 바꿔 보세요.</div>', bul: ['출하 철: ' + c.best] };
+    if (rows.length < 2) return { cap, ctl: pick, chart: '<div class="nodata">고르신 기간에는 ' + c.name + ' 경매가 없어요.<br>출하 철(' + c.best + ')로 날짜를 바꿔 보세요.</div>', bul: ['출하 철: ' + c.best] };
     const ds = rows.map(o => o.d), shift = (d, k) => new Date(d.getFullYear() + (k - Y0), d.getMonth(), d.getDate());
     const others = YDESC.filter(k => k !== Y0), col = k => k === CUR ? color(Y0) : color(k);
     const series = [{ y: Y0, name: Y0 + (Y0 === CUR ? ' 올해' : ''), color: color(CUR), w: 4, main: true, vals: rows.map(o => o.v), dates: ds }]
@@ -242,7 +242,7 @@ function view(c) {
       if (e) { markers.push({ i, color: cc }); evl.push('<li style="--c:' + cc + '"><span><b>' + t.getFullYear() + '</b> ' + kdate(t) + '(' + dw(t) + ') ' + e.join(', ') + '</span></li>'); } }));
     const leg = '<div class="legend"><span class="yr now" style="--c:' + color(CUR) + '"><i></i>' + Y0 + (Y0 === CUR ? ' 올해' : '') + '</span>' +
       others.map(k => '<button class="yr add" type="button" data-yr="' + k + '" data-mode="cmp" aria-pressed="' + st.cmp.has(k) + '" style="--c:' + col(k) + '"><i></i>' + (st.cmp.has(k) ? '' : '+ ') + k + '</button>').join('') + '</div>';
-    chart = pick + leg + lineChart({ labels: ds.map(md), tips: ds.map(tipDate), series, markers, top: true, aria: cap, mainWord: Y0 === CUR ? '올해' : Y0 + '년', why: (s, i) => why(c, s.dates[i]) });
+    ctl = pick; chart = leg + lineChart({ labels: ds.map(md), tips: ds.map(tipDate), series, markers, top: true, aria: cap, mainWord: Y0 === CUR ? '올해' : Y0 + '년', why: (s, i) => why(c, s.dates[i]) });
     extra = evl.length ? '<ul class="evs">' + evl.join('') + '</ul>' : '';
     const mx = rows.reduce((a, b) => b.v > a.v ? b : a), mn = rows.reduce((a, b) => b.v < a.v ? b : a), f = avg(rows.slice(0, 3).map(o => o.v)), l = avg(rows.slice(-3).map(o => o.v)), ch = pct(l, f);
     bul = ['가장 비싼 날: ' + mdw(mx.d) + ' ' + won(mx.v), '가장 싼 날: ' + mdw(mn.d) + ' ' + won(mn.v),
@@ -254,8 +254,8 @@ function view(c) {
     cap = '최근 ' + W + '주 (' + md(dates[0]) + ' ~ ' + md(dates[N - 1]) + ') · ' + U;
     const wsel = '<div class="tabs wsel">' + [1, 2, 3, 4].map(k => '<button class="tab" type="button" data-weeks="' + k + '" aria-pressed="' + (W === k) + '">최근 ' + k + '주</button>').join('') + '</div>';
     const em = eventMarks(dates, 'cmp');
-    if (!series.some(s => s.vals.some(v => v != null))) return { cap, chart: wsel + '<div class="nodata">이 ' + W + '주에는 ' + c.name + ' 출하가 없어요.<br>[월] 단추를 눌러 1년 흐름을 보세요.</div>', bul: ['출하 철: ' + c.best] };
-    chart = wsel + legend('cmp') + lineChart({ labels: dates.map(md), tips: dates.map(tipDate), series, markers: em.markers, top: true, aria: cap, mainWord: '올해', why: (s, i) => why(c, s.dates[i]) });
+    if (!series.some(s => s.vals.some(v => v != null))) return { cap, ctl: wsel, chart: '<div class="nodata">이 ' + W + '주에는 ' + c.name + ' 출하가 없어요.<br>[월] 단추를 눌러 1년 흐름을 보세요.</div>', bul: ['출하 철: ' + c.best] };
+    ctl = wsel; chart = legend('cmp') + lineChart({ labels: dates.map(md), tips: dates.map(tipDate), series, markers: em.markers, top: true, aria: cap, mainWord: '올해', why: (s, i) => why(c, s.dates[i]) });
     extra = em.list || '<p class="hint">고르신 해의 이 ' + W + '주에는 시세에 영향을 주는 명절이 없었어요.</p>';
     const ya = YEARS.map(y => avg(series.find(s => s.y === y).vals)), t = ya[4], l = ya[3];
     if (t != null) {
@@ -288,7 +288,7 @@ function view(c) {
       bul.push('가장 높았던 해: ' + YEARS[r[0][1]] + '년 (' + won(r[0][0]) + ')', '가장 낮았던 해: ' + YEARS[r[r.length - 1][1]] + '년 (' + won(r[r.length - 1][0]) + ')');
     }
   }
-  return { cap, chart, bul, extra };
+  return { cap, ctl, chart, bul, extra };
 }
 
 /* ── 화면 ── */
@@ -330,9 +330,11 @@ function crop(c) {
     });
     h += '</div></div>';
   }
-  h += '<div class="tabs">' + ['날짜', '주간', '월', '연도'].map(p => '<button class="tab" type="button" data-period="' + p + '" aria-pressed="' + (st.period === p) + '">' + p + '</button>').join('') + '</div>';
-  const v = view(c);
-  h += '<div class="chart"><div class="cap">' + v.cap + '</div>' + v.chart + (v.extra || '') + '</div>';
+  const PER = ['날짜', '주간', '월', '연도'], v = view(c), pi = PER.indexOf(st.period);
+  // 폴더 탭: 누른 탭과 아래 상자가 이어져 '이 선택지는 이 탭 것'이 보이게
+  h += '<div class="folder"><div class="tabs ftabs">' + PER.map(p => '<button class="tab" type="button" data-period="' + p + '" aria-pressed="' + (st.period === p) + '">' + p + '</button>').join('') + '</div>' +
+    '<div class="fpanel' + (pi === 0 ? ' first' : pi === PER.length - 1 ? ' last' : '') + '"><div class="cap">' + v.cap + '</div>' + (v.ctl || '') + '</div></div>';
+  h += '<div class="chart">' + v.chart + (v.extra || '') + '</div>';
   h += '<div class="tip"><b>그래프 읽기</b><ul>' + v.bul.map(b => '<li>' + b + '</li>').join('') + '</ul></div><p class="src">' + esc(c.srcLabel) + (isSample(c) ? '<br>지금은 예시 자료입니다.' : '') + '</p>';
   return h;
 }
