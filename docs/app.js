@@ -235,7 +235,10 @@ function view(c) {
     const series = [{ y: Y0, name: Y0 + (Y0 === CUR ? ' 올해' : ''), color: color(CUR), w: 4, main: true, vals: rows.map(o => o.v), dates: ds }]
       .concat(others.map(k => ({ y: k, name: String(k), color: col(k), w: 2.6, hidden: !st.cmp.has(k), vals: ds.map(d => price(c, shift(d, k))), dates: ds.map(d => shift(d, k)) })));
     const markers = [], evl = [];
-    [Y0].concat(others.filter(k => st.cmp.has(k))).forEach(k => ds.forEach((d, i) => { const t = shift(d, k), e = HOL.events[ymd(t)], cc = k === Y0 ? color(CUR) : col(k);
+    // 명절·신정은 시장이 쉬어 시세가 없는 날이라, 거래한 날만이 아니라 기간 안의 모든 날을 봄 (표시는 앞뒤 거래일 사이)
+    const posOf = d => { let j = ds.findIndex(x => x >= d); if (j < 0) return ds.length - 1; if (j === 0 || +ds[j] === +d) return j; return j - 1 + dayDiff(d, ds[j - 1]) / dayDiff(ds[j], ds[j - 1]); };
+    const allDays = []; for (let d = new Date(r.from); d <= r.to; d = addD(d, 1)) allDays.push(new Date(d));
+    [Y0].concat(others.filter(k => st.cmp.has(k))).forEach(k => allDays.forEach(d => { const t = shift(d, k), e = HOL.events[ymd(t)], cc = k === Y0 ? color(CUR) : col(k), i = posOf(d);
       if (e) { markers.push({ i, color: cc }); evl.push('<li style="--c:' + cc + '"><span><b>' + t.getFullYear() + '</b> ' + kdate(t) + '(' + dw(t) + ') ' + e.join(', ') + '</span></li>'); } }));
     const leg = '<div class="legend"><span class="yr now" style="--c:' + color(CUR) + '"><i></i>' + Y0 + (Y0 === CUR ? ' 올해' : '') + '</span>' +
       others.map(k => '<button class="yr add" type="button" data-yr="' + k + '" data-mode="cmp" aria-pressed="' + st.cmp.has(k) + '" style="--c:' + col(k) + '"><i></i>' + (st.cmp.has(k) ? '' : '+ ') + k + '</button>').join('') + '</div>';
