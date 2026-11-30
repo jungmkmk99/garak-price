@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       backfill:
-        description: "이 날짜부터 다시 받기 (예: 2022-01-01). 비워 두면 최근 14일"
+        description: "보통은 비워 두세요 (최근 14일 + 덜 받은 지난 시세 이어 받기). 처음부터 다시 받을 때만 날짜 입력 (예: 2022-01-01)"
         required: false
         default: ""
 
