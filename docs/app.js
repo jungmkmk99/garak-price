@@ -297,8 +297,8 @@ function home() {
   let h = '<p class="hello"><b>' + esc(CFG.greeting) + '</b>' + kdate(f) + ' 아침 6시 시세입니다.</p><div class="crops">';
   CROPS.forEach(c => {
     const r = marketDays(c, END, 2, 10), last = r.length ? null : marketDays(c, END, 1, 60)[0]; let pr = '출하 철 아님';
-    if (last) pr = '<small>마지막 ' + (last.d.getMonth() + 1) + '/' + last.d.getDate() + '</small> ' + short(last.v) + '원';
-    if (r.length) { const t = r[r.length - 1].v, dlt = r.length > 1 ? t - r[0].v : 0; pr = (dlt > 0 ? '<span class="up">▲</span> ' : dlt < 0 ? '<span class="dn">▼</span> ' : '') + short(t) + '원'; }
+    if (last) pr = '<small>마지막 ' + (last.d.getMonth() + 1) + '/' + last.d.getDate() + '</small> ' + Math.round(last.v).toLocaleString('ko-KR') + '원';
+    if (r.length) { const t = r[r.length - 1].v, dlt = r.length > 1 ? t - r[0].v : 0; pr = (dlt > 0 ? '<span class="up">▲</span> ' : dlt < 0 ? '<span class="dn">▼</span> ' : '') + Math.round(t).toLocaleString('ko-KR') + '원'; }
     h += '<button class="crop" type="button" data-crop="' + c.id + '">' + (ICON[c.id] || '') + '<span class="nm">' + esc(c.name) + '</span><span class="pr">' + pr + '</span></button>';
   });
   return h + '</div>';
