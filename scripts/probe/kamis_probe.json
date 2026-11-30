@@ -1,0 +1,459 @@
+{
+ "run_at_utc": "2026-11-30T01:36:21",
+ "results": [
+  {
+   "crop": "rice",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "bytes": 84610,
+   "rows": 729,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "2,970"
+   },
+   "last": {
+    "itemname": "쌀",
+    "kindname": "20kg(1kg)",
+    "countyname": "서울",
+    "marketname": "양곡도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "3,100"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "rice",
+   "start": "2022-01-01",
+   "end": "2022-03-31",
+   "bytes": 84610,
+   "rows": 729,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "2,970"
+   },
+   "last": {
+    "itemname": "쌀",
+    "kindname": "20kg(1kg)",
+    "countyname": "서울",
+    "marketname": "양곡도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "3,100"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "rice",
+   "start": "2023-06-01",
+   "end": "2023-06-30",
+   "bytes": 84610,
+   "rows": 729,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "2,970"
+   },
+   "last": {
+    "itemname": "쌀",
+    "kindname": "20kg(1kg)",
+    "countyname": "서울",
+    "marketname": "양곡도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "3,100"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "rice",
+   "start": "2024-12-31",
+   "end": "2025-12-30",
+   "bytes": 7229,
+   "rows": 60,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "2,970"
+   },
+   "last": {
+    "itemname": "쌀",
+    "kindname": "20kg(1kg)",
+    "countyname": "서울",
+    "marketname": "양곡도매",
+    "yyyy": "2025",
+    "regday": "12/30",
+    "price": "2,970"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025"
+   ]
+  },
+  {
+   "crop": "rice",
+   "start": "2025-12-31",
+   "end": "2026-11-30",
+   "bytes": 77670,
+   "rows": 669,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/31",
+    "price": "2,970"
+   },
+   "last": {
+    "itemname": "쌀",
+    "kindname": "20kg(1kg)",
+    "countyname": "서울",
+    "marketname": "양곡도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "3,100"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "rice",
+   "start": "2025-06-01",
+   "end": "2025-06-30",
+   "bytes": 84610,
+   "rows": 729,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "2,970"
+   },
+   "last": {
+    "itemname": "쌀",
+    "kindname": "20kg(1kg)",
+    "countyname": "서울",
+    "marketname": "양곡도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "3,100"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "gc",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "bytes": 82189,
+   "rows": 702,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "21,900"
+   },
+   "last": {
+    "itemname": "건고추",
+    "kindname": "화건(1kg)",
+    "countyname": "서울",
+    "marketname": "가락도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "22,500"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "gc",
+   "start": "2022-01-01",
+   "end": "2022-03-31",
+   "bytes": 82189,
+   "rows": 702,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "21,900"
+   },
+   "last": {
+    "itemname": "건고추",
+    "kindname": "화건(1kg)",
+    "countyname": "서울",
+    "marketname": "가락도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "22,500"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "gc",
+   "start": "2023-06-01",
+   "end": "2023-06-30",
+   "bytes": 82189,
+   "rows": 702,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "21,900"
+   },
+   "last": {
+    "itemname": "건고추",
+    "kindname": "화건(1kg)",
+    "countyname": "서울",
+    "marketname": "가락도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "22,500"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "gc",
+   "start": "2024-12-31",
+   "end": "2025-12-30",
+   "bytes": 7289,
+   "rows": 60,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "21,900"
+   },
+   "last": {
+    "itemname": "건고추",
+    "kindname": "화건(1kg)",
+    "countyname": "서울",
+    "marketname": "가락도매",
+    "yyyy": "2025",
+    "regday": "12/30",
+    "price": "21,900"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025"
+   ]
+  },
+  {
+   "crop": "gc",
+   "start": "2025-12-31",
+   "end": "2026-11-30",
+   "bytes": 75189,
+   "rows": 642,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/31",
+    "price": "21,900"
+   },
+   "last": {
+    "itemname": "건고추",
+    "kindname": "화건(1kg)",
+    "countyname": "서울",
+    "marketname": "가락도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "22,500"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "crop": "gc",
+   "start": "2025-06-01",
+   "end": "2025-06-30",
+   "bytes": 82189,
+   "rows": 702,
+   "top_keys": [
+    "condition",
+    "data"
+   ],
+   "first": {
+    "itemname": [],
+    "kindname": [],
+    "countyname": "평균",
+    "marketname": [],
+    "yyyy": "2025",
+    "regday": "12/01",
+    "price": "21,900"
+   },
+   "last": {
+    "itemname": "건고추",
+    "kindname": "화건(1kg)",
+    "countyname": "서울",
+    "marketname": "가락도매",
+    "yyyy": "2026",
+    "regday": "11/27",
+    "price": "22,500"
+   },
+   "counties": [
+    "서울",
+    "평균",
+    "평년"
+   ],
+   "years": [
+    "2025",
+    "2026"
+   ]
+  }
+ ]
+}
