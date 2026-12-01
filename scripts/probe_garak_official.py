@@ -31,14 +31,14 @@ def prev_day(d: dt.date) -> dt.date:
     return p - dt.timedelta(days=1) if p.weekday() == 6 else p
 
 
-def call(kind: str, dataid: str, d: dt.date, item: str, uid: str, pw: str) -> dict:
+def call(kind: str, dataid: str, d: dt.date, item: str, uid: str, pw: str, enc: str = "euc-kr") -> dict:
     q = [("id", uid), ("passwd", pw), ("dataid", dataid), ("pagesize", "100"), ("pageidx", "1"),
          ("portal.templet", "false"), ("s_date", d.strftime("%Y%m%d")), ("s_date_p", prev_day(d).strftime("%Y%m%d")),
          ("s_date_p7", (d - dt.timedelta(days=7)).strftime("%Y%m%d")), ("p_pos_gubun", "1"), ("s_pum_nm", "2")]
     qs = "&".join(k + "=" + urllib.parse.quote(v, safe="") for k, v in q)
-    qs += "&s_pummok=" + urllib.parse.quote(item, encoding="euc-kr")   # 한글은 euc-kr로
+    qs += "&s_pummok=" + urllib.parse.quote(item, encoding=enc)   # 한글은 euc-kr로
     url = BASE + ("dataJsonOpen.do" if kind == "json" else "dataXmlOpen.do") + "?" + qs
-    res: dict = {"kind": kind, "dataid": dataid, "date": d.isoformat(), "item": item}
+    res: dict = {"kind": kind, "dataid": dataid, "date": d.isoformat(), "item": item, "enc": enc}
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "garak-price-app/1.0"}), timeout=60) as r:
             raw = r.read()
@@ -87,6 +87,16 @@ def main() -> int:
         return 1
     dates = [dt.date.fromisoformat(s) for s in (sys.argv[1:] or DATES)]
     out = {"run_at_utc": dt.datetime.utcnow().isoformat(timespec="seconds"), "results": []}
+    if os.environ.get("MATRIX"):   # 요청 모양 찾기: 안내문 예시(고구마)부터 인코딩·dataid 조합
+        for d in (dt.date(2023, 8, 22), dt.date(2026, 11, 27)):
+            for item in ("고구마", "두릅", "아스파라거스"):
+                for enc in ("euc-kr", "utf-8"):
+                    for kind, did in (("json", "data36"), ("xml", "data68")):
+                        r = call(kind, did, d, item, uid, pw, enc)
+                        out["results"].append(r)
+                        print(d, item, enc, kind, did, r.get("error"), len(r.get("rows", [])), (r.get("head") or "")[-120:].replace(chr(10), " ") if not r.get("rows") else r["rows"][:2])
+                        time.sleep(0.4)
+        dates = []
     # 1) 응답 모양 확인: json(data36)·xml(data68) 한 번씩
     for kind, did in (("json", "data36"), ("xml", "data68"), ("json", "data68")):
         r = call(kind, did, dt.date(2026, 3, 11), "두릅", uid, pw)
