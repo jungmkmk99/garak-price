@@ -31,12 +31,12 @@ def prev_day(d: dt.date) -> dt.date:
     return p - dt.timedelta(days=1) if p.weekday() == 6 else p
 
 
-def call(kind: str, dataid: str, d: dt.date, item: str, uid: str, pw: str, enc: str = "euc-kr") -> dict:
+def call(kind: str, dataid: str, d: dt.date, item: str, uid: str, pw: str, enc: str = "utf-8") -> dict:
     q = [("id", uid), ("passwd", pw), ("dataid", dataid), ("pagesize", "100"), ("pageidx", "1"),
          ("portal.templet", "false"), ("s_date", d.strftime("%Y%m%d")), ("s_date_p", prev_day(d).strftime("%Y%m%d")),
          ("s_date_p7", (d - dt.timedelta(days=7)).strftime("%Y%m%d")), ("p_pos_gubun", "1"), ("s_pum_nm", "2")]
     qs = "&".join(k + "=" + urllib.parse.quote(v, safe="") for k, v in q)
-    qs += "&s_pummok=" + urllib.parse.quote(item, encoding=enc)   # 한글은 euc-kr로
+    qs += "&s_pummok=" + urllib.parse.quote(item, encoding=enc)   # 안내문과 달리 utf-8이어야 자료가 나옴(euc-kr은 "데이터가 없습니다")
     url = BASE + ("dataJsonOpen.do" if kind == "json" else "dataXmlOpen.do") + "?" + qs
     res: dict = {"kind": kind, "dataid": dataid, "date": d.isoformat(), "item": item, "enc": enc}
     try:
