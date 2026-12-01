@@ -1,0 +1,48 @@
+name: 가락시장 공식 API 확인
+
+# 제작자 확인용. 서울시농수산식품공사 품목별등급별가격을 몇 날짜 받아 보고, 결과(아이디·비밀번호 제외)를 scripts/probe 에 저장합니다.
+on:
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: "확인할 날짜 (빈칸으로 구분, 비워 두면 기본 날짜들)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-prices
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 응답 확인
+        env:
+          GARAK_ID: ${{ secrets.GARAK_ID }}
+          GARAK_PW: ${{ secrets.GARAK_PW }}
+          DATES: ${{ github.event.inputs.dates }}
+        run: |
+          cd scripts
+          python probe_garak_official.py $DATES
+      - name: 결과 저장
+        if: always()
+        run: |
+          git config user.name "garak-price-bot"
+          git config user.email "garak-price-bot@users.noreply.github.com"
+          git add scripts/probe || true
+          if git diff --cached --quiet; then
+            echo "저장할 결과 없음"
+          else
+            git commit -m "가락시장 공식 API 확인 결과"
+            git pull --rebase
+            git push
+          fi
