@@ -90,5 +90,28 @@
   "holidays": {
     "_메모": "한국천문연구원 특일 정보(공공데이터포털). 같은 공공데이터포털 인증키로 따로 활용신청 필요.",
     "url": "https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo"
+  },
+  "garak_official": {
+    "_메모": "서울시농수산식품공사 품목별등급별가격(도매시장법인거래) = 가락시장 공식 시황. 아이디·비밀번호는 GitHub Secrets GARAK_ID / GARAK_PW. 한글 품목은 안내문(euc-kr)과 달리 utf-8로 보내야 함(2026-12-01 확인). 거래가 없는 날도 전날 값을 그대로 다시 보내므로(전일대비 0) 그런 날은 '갱신 안 됨'으로 보고 정산 자료 계산값을 씀.",
+    "url": "http://www.garak.co.kr/homepage/publicdata/dataJsonOpen.do",
+    "dataid": "data36",
+    "grade_map": {
+      "상": "상",
+      "보통": "중",
+      "중": "중",
+      "하": "하"
+    },
+    "crops": {
+      "dd": {
+        "query": "두릅",
+        "name": "땅두릅",
+        "unit_kg": 2
+      },
+      "asp": {
+        "query": "아스파라거스",
+        "name": "아스파라거스 국산",
+        "unit_kg": 1
+      }
+    }
   }
 }

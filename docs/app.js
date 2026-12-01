@@ -306,6 +306,10 @@ function home() {
   });
   return h + '</div>';
 }
+function calcNote(c, d) {                 // 그날 공식 시황이 갱신되지 않아 정산 자료로 계산한 값이면 작게 알림
+  const r = c.map.get(ymd(d));
+  return r && r.s === 'a' ? '<span class="cnote">이날은 공식 시황이 갱신되지 않아, 실제 거래로 계산한 값이에요.</span>' : '';
+}
 function boxUI(c) {
   const b = st.box[c.id];
   const many = c.sizes.length > 1;               // 상자 크기가 하나뿐이면(땅두릅·아스파라거스) 등급만 고르게
@@ -320,9 +324,10 @@ function crop(c) {
     const t = r[r.length - 1], dlt = r.length > 1 ? t.v - r[0].v : 0, isToday = ymd(t.d) === ymd(today);
     const ch = dlt > 0 ? '<span class="up">▲ 지난 경매보다 ' + won(dlt) + ' 올랐어요</span>' : dlt < 0 ? '<span class="dn">▼ 지난 경매보다 ' + won(-dlt) + ' 내렸어요</span>' : '지난 경매와 같아요';
     const lab = isToday ? '오늘 시세' : '마지막 경매 ' + mdw(t.d) + (closedDay(c, today) ? ' · 오늘은 시장이 쉬어요' : '');
-    h += '<div class="big"><span class="lab">' + lab + ' · ' + U + '</span><span class="num">' + won(t.v) + '</span><span>' + ch + '</span>' + boxUI(c) + '</div>';
+    h += '<div class="big"><span class="lab">' + lab + ' · ' + U + '</span><span class="num">' + won(t.v) + '</span><span>' + ch + '</span>' + calcNote(c, t.d) + boxUI(c) + '</div>';
   } else if ((r.last = marketDays(c, END, 1, 60)[0])) {   // 열흘 넘게 거래가 없으면 마지막 경매 값을 날짜와 함께
-    h += '<div class="big"><span class="lab">마지막 경매 ' + mdw(r.last.d) + ' · ' + U + '</span><span class="num">' + won(r.last.v) + '</span><span>최근 열흘 동안 가락시장에 국산 ' + esc(c.name) + ' 경매가 없었어요.</span>' + boxUI(c) + '</div>';
+    const gap = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - r.last.d) / 864e5);
+    h += '<div class="big"><span class="lab">마지막 경매 ' + mdw(r.last.d) + ' · ' + U + '</span><span class="num">' + won(r.last.v) + '</span><span>' + (r.last.d.getMonth() + 1) + '/' + r.last.d.getDate() + ' 이후 ' + gap + '일째 가락시장에 국산 ' + esc(c.name) + ' 경매가 없어요.</span>' + calcNote(c, r.last.d) + boxUI(c) + '</div>';
   } else h += '<div class="big"><span class="lab">' + U + '</span><span class="num" style="font-size:1.4em">지금은 출하 철이 아니에요</span><span>출하 철: ' + esc(c.best) + '</span>' + boxUI(c) + '</div>';
   const wa = weekdayAvgs(c), td = topDays(wa);
   if (td.length && !c.no_weekday) {              // 건고추·쌀처럼 config에서 no_weekday인 작물은 요일 추천을 안 보임

@@ -36,6 +36,8 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           KAMIS_KEY: ${{ secrets.KAMIS_KEY }}
           KAMIS_ID: ${{ secrets.KAMIS_ID }}
+          GARAK_ID: ${{ secrets.GARAK_ID }}
+          GARAK_PW: ${{ secrets.GARAK_PW }}
           BACKFILL: ${{ github.event.inputs.backfill }}
         run: |
           cd scripts

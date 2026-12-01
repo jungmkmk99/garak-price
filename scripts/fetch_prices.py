@@ -19,6 +19,7 @@ import concurrent.futures as cf
 import datetime as dt
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -218,7 +219,58 @@ def _largest_list(obj) -> list[dict]:
     return best
 
 
-GARAK_METHOD = 2  # 2: 공식 시황처럼 상·중·하 (2026-11-30). 바뀌면 지난 시세를 모두 다시 계산
+GARAK_METHOD = 3  # 2: 정산 자료로 상·중·하 계산 (2026-11-30) / 3: 값은 가락시장 공식 시황 API, 갱신 안 된 날만 계산값 (2026-12-01). 바뀌면 지난 시세를 모두 다시 받음
+
+
+def official_day(d: dt.date, crop_id: str, uid: str, pw: str) -> dict | None:
+    """가락시장 공식 시황(품목별등급별가격) 하루치 → {"p": {상,중,하 kg당}, "fresh": 그날 새로 갱신됐는지}.
+    거래 없는 날에도 전날 값을 그대로 보내는데, 그때는 모든 등급의 전일대비(FLUC)가 0이라 fresh=False."""
+    cfg = SOURCES["garak_official"]
+    crop = cfg["crops"].get(crop_id)
+    if not crop:
+        return None
+    prev = d - dt.timedelta(days=1)
+    if prev.weekday() == 6:
+        prev -= dt.timedelta(days=1)
+    q = [("id", uid), ("passwd", pw), ("dataid", cfg["dataid"]), ("pagesize", "100"), ("pageidx", "1"),
+         ("portal.templet", "false"), ("s_date", d.strftime("%Y%m%d")), ("s_date_p", prev.strftime("%Y%m%d")),
+         ("s_date_p7", (d - dt.timedelta(days=7)).strftime("%Y%m%d")), ("p_pos_gubun", "1"), ("s_pum_nm", "2"),
+         ("s_pummok", crop["query"])]
+    url = cfg["url"] + "?" + "&".join(k + "=" + urllib.parse.quote(v, safe="") for k, v in q)
+    last = None
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "garak-price-app/1.0"}), timeout=60) as r:
+                text = r.read().decode("utf-8", errors="replace")
+            break
+        except Exception as e:
+            last = e
+            time.sleep(2 * (i + 1))
+    else:
+        raise RuntimeError(f"공식 시황 {d} {crop_id}: {type(last).__name__}")  # 주소(비밀번호 포함)는 남기지 않음
+    if "LIST_COUNT: 0" in text or "데이터가 없습니다" in text:
+        return None
+    body = text[text.find("{"): text.rfind("}") + 1]
+    try:
+        obj = json.loads(body)
+    except Exception:
+        raise RuntimeError(f"공식 시황 {d} {crop_id}: 응답을 읽지 못함")
+    rows = find_rows(obj, ("AV_P",)) if isinstance(obj, (dict, list)) else []
+    p, fresh = {}, False
+    for r in rows:
+        if crop["name"] not in str(r.get("PUM_NM", "")):
+            continue
+        m = re.match(r"\s*([\d.]+)\s*kg", str(r.get("U_NAME", "")))
+        if not m or abs(float(m.group(1)) - crop["unit_kg"]) > 1e-6:
+            continue
+        g = cfg["grade_map"].get(str(r.get("G_NAME", "")).strip())
+        av = num(r.get("AV_P"))
+        if not g or not av:
+            continue
+        p[g] = round(av / crop["unit_kg"], 1)
+        if (num(r.get("FLUC")) or 0) != 0:
+            fresh = True
+    return {"p": p, "fresh": fresh} if p else None
 
 
 def garak_day(crop: dict, rows: list[dict]) -> dict | None:
@@ -438,13 +490,29 @@ def main() -> int:
             crops = SOURCES["garak"]["crops"]
             log(f"가락시장: 받을 날 {len(todo)}일")
 
+            gid, gpw = os.environ.get("GARAK_ID", "").strip(), os.environ.get("GARAK_PW", "").strip()
+            if not (gid and gpw):
+                log("GARAK_ID / GARAK_PW가 없어 공식 시황 없이 정산 자료 계산값만 씁니다.")
+
             def one_day(d: dt.date):
-                out = {}
+                """거래 유무·거래량은 정산 자료(data.go.kr), 값은 공식 시황. 공식이 그날 갱신되지 않았으면 정산 자료 계산값(s="a")."""
+                out, ok = {}, True
                 for crop_id, crop in crops.items():
                     rec = garak_day(crop, garak_rows(d, dkey, crop))
-                    if rec:
-                        out[crop_id] = rec
-                return d.isoformat(), out
+                    if not rec:
+                        continue  # 그날 국산 거래 없음
+                    rec["s"] = "a"
+                    if gid and gpw:
+                        try:
+                            off = official_day(d, crop_id, gid, gpw)
+                        except Exception as e:
+                            problems.append(str(e))
+                            ok = False  # 이번엔 계산값으로 두고, 이 날은 다음 실행 때 다시 받음
+                            off = None
+                        if off and off["fresh"]:
+                            rec["p"], rec["s"] = off["p"], "o"
+                    out[crop_id] = rec
+                return d.isoformat(), out, ok
 
             finished = True
             CHUNK = 40  # 40일마다 저장 → 중간에 멈춰도 받은 만큼은 남음
@@ -463,14 +531,15 @@ def main() -> int:
                     failed = False
                     for fut in [pool.submit(one_day, d) for d in part]:
                         try:
-                            k, out = fut.result()
+                            k, out, ok = fut.result()
                         except Exception as e:
                             problems.append(f"가락시장: {e}")
                             failed = True
                             continue
                         for crop_id, rec in out.items():
                             new.setdefault(crop_id, {})[k] = rec
-                        done.add(k)
+                        if ok:
+                            done.add(k)
                     for crop_id in crops:
                         if crop_id in new:
                             merge(crop_id, new[crop_id], status)
@@ -484,7 +553,7 @@ def main() -> int:
                         finished = False
                         break
 
-            if finished and not any(k for k in problems if k.startswith("가락시장")):
+            if finished and not any(k for k in problems if k.startswith(("가락시장", "공식 시황"))):
                 state.pop("backfill_from", None)  # 지난 시세를 모두 받음
 
     if kkey and kid and not state.get("kamis_hist_finished"):
