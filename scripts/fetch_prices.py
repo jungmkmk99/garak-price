@@ -108,6 +108,8 @@ def merge(crop_id: str, new: dict[str, dict], status: dict) -> int:
     by = {r["d"]: r for r in old}
     for d, r in new.items():
         by[d] = {"d": d, "p": r["p"], "v": r.get("v", 1)}
+        if r.get("s"):
+            by[d]["s"] = r["s"]  # 가락시장: "o" 공식 시황 값, "a" 공식이 갱신 안 돼 실제 거래로 계산한 값
     write_crop(crop_id, list(by.values()))
     status[crop_id] = "real"
     return len(new)
@@ -219,7 +221,7 @@ def _largest_list(obj) -> list[dict]:
     return best
 
 
-GARAK_METHOD = 3  # 2: 정산 자료로 상·중·하 계산 (2026-11-30) / 3: 값은 가락시장 공식 시황 API, 갱신 안 된 날만 계산값 (2026-12-01). 바뀌면 지난 시세를 모두 다시 받음
+GARAK_METHOD = 4  # 4: 3과 같고 값 출처 표시(s)까지 저장 / 2: 정산 자료로 상·중·하 계산 (2026-11-30) / 3: 값은 가락시장 공식 시황 API, 갱신 안 된 날만 계산값 (2026-12-01). 바뀌면 지난 시세를 모두 다시 받음
 
 
 def official_day(d: dt.date, crop_id: str, uid: str, pw: str) -> dict | None:
